@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # PostgreSQL数据库
+  postgres:
+    image: postgres:15-alpine
+    container_name: flowplan-postgres
+    environment:
+      POSTGRES_DB: flowplan
+      POSTGRES_USER: flowplan_user
+      POSTGRES_PASSWORD: flowplan_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - flowplan-network
+
+  # Redis缓存
+  redis:
+    image: redis:7-alpine
+    container_name: flowplan-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - flowplan-network
+
+  # Spring Boot后端服务
+  backend:
+    build:
+      context: ./spring_backend
+      dockerfile: Dockerfile
+    container_name: flowplan-backend
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=postgres
+      - REDIS_HOST=redis
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - flowplan-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  flowplan-network:
+    driver: bridge
