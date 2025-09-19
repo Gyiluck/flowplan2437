@@ -57,9 +57,9 @@ public class ExcelPlan extends BaseEntity {
     private Long fileSize;
     
     /**
-     * Sheet页名称列表 (JSON格式)
+     * Sheet页名称列表(JSON格式)
      */
-    @Column(name = "sheet_names", columnDefinition = "JSONB")
+    @Column(name = "sheet_names", columnDefinition = "jsonb")
     private String sheetNames;
     
     /**
@@ -82,8 +82,8 @@ public class ExcelPlan extends BaseEntity {
     private SysUser uploadUser;
     
     /**
-     * 关联的待办任务列表
+     * Excel与待办的关联关系
      */
     @OneToMany(mappedBy = "excelPlan", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<ExcelTodoRel> todoRels;
+    private List<ExcelTodoRel> todoRelations;
 }

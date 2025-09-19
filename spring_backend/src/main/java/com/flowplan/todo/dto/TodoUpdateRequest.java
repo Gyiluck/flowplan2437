@@ -10,7 +10,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 更新待办任务请求DTO
+ * 待办更新请求DTO
+ * 
+ * @author FlowPlan Team
  */
 @Data
 public class TodoUpdateRequest {
@@ -18,17 +20,17 @@ public class TodoUpdateRequest {
     /**
      * 待办标题
      */
-    @Size(max = 200, message = "标题长度不能超过200字符")
+    @Size(max = 200, message = "待办标题长度不能超过200个字符")
     private String title;
     
     /**
      * 待办描述
      */
-    @Size(max = 5000, message = "描述长度不能超过5000字符")
+    @Size(max = 5000, message = "待办描述长度不能超过5000个字符")
     private String description;
     
     /**
-     * 任务状态
+     * 待办状态
      */
     private TodoStatus status;
     
@@ -38,7 +40,7 @@ public class TodoUpdateRequest {
     private Priority priority;
     
     /**
-     * 任务类型
+     * 待办类型
      */
     private TodoType todoType;
     

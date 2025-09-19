@@ -50,7 +50,7 @@ public class ExcelTodoRel extends BaseEntity {
     private Todo todo;
     
     /**
-     * 关联类型
+     * 关联类型：DERIVED-衍生关系, REFERENCED-引用关系
      */
     @Column(name = "relation_type", length = 20)
     private String relationType = "DERIVED";

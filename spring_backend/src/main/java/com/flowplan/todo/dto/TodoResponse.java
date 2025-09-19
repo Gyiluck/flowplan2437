@@ -12,7 +12,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 待办任务响应DTO
+ * 待办响应DTO
+ * 
+ * @author FlowPlan Team
  */
 @Data
 @Builder
@@ -46,7 +48,7 @@ public class TodoResponse {
     private String description;
     
     /**
-     * 任务状态
+     * 待办状态
      */
     private TodoStatus status;
     
@@ -56,14 +58,24 @@ public class TodoResponse {
     private Priority priority;
     
     /**
-     * 任务类型
+     * 待办类型
      */
     private TodoType todoType;
+    
+    /**
+     * 负责人ID
+     */
+    private Long assigneeId;
     
     /**
      * 负责人姓名
      */
     private String assigneeName;
+    
+    /**
+     * 报告人ID
+     */
+    private Long reporterId;
     
     /**
      * 报告人姓名
@@ -96,7 +108,12 @@ public class TodoResponse {
     private LocalDateTime updateTime;
     
     /**
-     * 是否即将到期
+     * 是否过期
      */
-    private Boolean isNearDeadline;
+    private Boolean isOverdue;
+    
+    /**
+     * 完成进度(0-100)
+     */
+    private Integer progress;
 }

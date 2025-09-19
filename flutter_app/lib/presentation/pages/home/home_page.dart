@@ -150,7 +150,7 @@ class HomePage extends ConsumerWidget {
         'icon': Icons.upload_file,
         'title': 'Excel导入',
         'subtitle': '上传需求文件',
-        'route': '/excel-import',
+        'route': '/excel',
         'color': Colors.green,
       },
       {

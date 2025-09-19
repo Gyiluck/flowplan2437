@@ -1,47 +1,45 @@
 package com.flowplan.entity.enums;
 
-import lombok.Getter;
-
 /**
- * 待办任务类型枚举
+ * 待办类型枚举
+ * 
+ * @author FlowPlan Team
  */
-@Getter
 public enum TodoType {
+    /**
+     * 沟通确认
+     */
+    COMMUNICATION("COMMUNICATION", "沟通确认"),
     
     /**
-     * 沟通协调
+     * 排期安排
      */
-    COMMUNICATION("COMMUNICATION", "沟通协调"),
+    SCHEDULE("SCHEDULE", "排期安排"),
     
     /**
-     * 进度安排
+     * 文档编写
      */
-    SCHEDULE("SCHEDULE", "进度安排"),
+    DOCUMENT("DOCUMENT", "文档编写"),
     
     /**
-     * 文档梳理
+     * 数据源核查
      */
-    DOCUMENT("DOCUMENT", "文档梳理"),
+    DATA_SOURCE("DATA_SOURCE", "数据源核查"),
     
     /**
-     * 数据源对接
+     * 开发实现
      */
-    DATA_SOURCE("DATA_SOURCE", "数据源对接"),
+    DEVELOP("DEVELOP", "开发实现"),
     
     /**
-     * 开发任务
+     * 测试验证
      */
-    DEVELOP("DEVELOP", "开发任务"),
+    TEST("TEST", "测试验证"),
     
     /**
-     * 测试任务
+     * UAT验收
      */
-    TEST("TEST", "测试任务"),
-    
-    /**
-     * 用户验收测试
-     */
-    UAT("UAT", "用户验收测试"),
+    UAT("UAT", "UAT验收"),
     
     /**
      * 发布上线
@@ -54,5 +52,25 @@ public enum TodoType {
     TodoType(String code, String description) {
         this.code = code;
         this.description = description;
+    }
+    
+    public String getCode() {
+        return code;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+    
+    /**
+     * 根据代码获取枚举
+     */
+    public static TodoType fromCode(String code) {
+        for (TodoType type : values()) {
+            if (type.code.equals(code)) {
+                return type;
+            }
+        }
+        throw new IllegalArgumentException("Invalid todo type code: " + code);
     }
 }

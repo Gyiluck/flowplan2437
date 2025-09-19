@@ -34,9 +34,27 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     state = AuthLoading();
     
     try {
-      final loginUseCase = _ref.read(loginUseCaseProvider);
-      final result = await loginUseCase.execute(username, password);
-      state = AuthSuccess(result.user);
+      final authUseCases = _ref.read(authUseCasesProvider);
+      final result = await authUseCases.login(
+        username: username,
+        password: password,
+      );
+      
+      if (result.isSuccess && result.data != null) {
+        // 将LoginResponse中的UserInfo转换为User实体
+        final userInfo = result.data!.user;
+        final user = User(
+          id: userInfo.id,
+          username: userInfo.username,
+          email: userInfo.email,
+          role: userInfo.role,
+          orgName: userInfo.orgName,
+          avatarUrl: userInfo.avatarUrl,
+        );
+        state = AuthSuccess(user);
+      } else {
+        state = AuthError(result.errorMessage ?? '登录失败');
+      }
     } catch (e) {
       state = AuthError(e.toString());
     }
@@ -45,8 +63,8 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
   /// 登出
   Future<void> logout() async {
     try {
-      final logoutUseCase = _ref.read(logoutUseCaseProvider);
-      await logoutUseCase.execute();
+      final authUseCases = _ref.read(authUseCasesProvider);
+      await authUseCases.logout();
       state = AuthInitial();
     } catch (e) {
       state = AuthError(e.toString());
@@ -56,10 +74,19 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
   /// 检查登录状态
   Future<void> checkAuthStatus() async {
     try {
-      final getCurrentUserUseCase = _ref.read(getCurrentUserUseCaseProvider);
-      final user = await getCurrentUserUseCase.execute();
+      final authUseCases = _ref.read(authUseCasesProvider);
+      final result = await authUseCases.getCurrentUser();
       
-      if (user != null) {
+      if (result.isSuccess && result.data != null) {
+        final userInfo = result.data!;
+        final user = User(
+          id: userInfo.id,
+          username: userInfo.username,
+          email: userInfo.email,
+          role: userInfo.role,
+          orgName: userInfo.orgName,
+          avatarUrl: userInfo.avatarUrl,
+        );
         state = AuthSuccess(user);
       } else {
         state = AuthInitial();

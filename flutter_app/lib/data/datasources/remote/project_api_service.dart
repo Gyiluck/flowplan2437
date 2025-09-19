@@ -1,166 +1,158 @@
 import 'package:dio/dio.dart';
-import '../../models/user_model.dart';
 import '../../models/project_model.dart';
+import '../../models/api_response.dart';
 
 /**
  * 项目API服务
  */
 class ProjectApiService {
   final Dio _dio;
-  final String _baseUrl;
-
-  ProjectApiService(this._dio, {String? baseUrl}) 
-      : _baseUrl = baseUrl ?? 'http://localhost:8080/api';
-
-  /// 获取项目列表
-  Future<ApiResponse<PaginatedResponse<ProjectModel>>> getProjects({
-    int page = 0,
-    int size = 10,
-    String sortBy = 'createTime',
-    String sortDir = 'desc',
-    String? status,
-    int? creatorId,
-    String? keyword,
-  }) async {
-    try {
-      final response = await _dio.get(
-        '$_baseUrl/projects',
-        queryParameters: {
-          'page': page,
-          'size': size,
-          'sortBy': sortBy,
-          'sortDir': sortDir,
-          if (status != null) 'status': status,
-          if (creatorId != null) 'creatorId': creatorId,
-          if (keyword != null) 'keyword': keyword,
-        },
-      );
-      return ApiResponse.fromJson(
-        response.data,
-        (json) => PaginatedResponse.fromJson(
-          json as Map<String, dynamic>,
-          (itemJson) => ProjectModel.fromJson(itemJson as Map<String, dynamic>),
-        ),
-      );
-    } on DioException catch (e) {
-      throw Exception('获取项目列表失败: ${e.message}');
-    }
-  }
-
-  /// 获取项目详情
-  Future<ApiResponse<ProjectModel>> getProject(int projectId) async {
-    try {
-      final response = await _dio.get('$_baseUrl/projects/$projectId');
-      return ApiResponse.fromJson(
-        response.data,
-        (json) => ProjectModel.fromJson(json as Map<String, dynamic>),
-      );
-    } on DioException catch (e) {
-      throw Exception('获取项目详情失败: ${e.message}');
-    }
-  }
+  
+  ProjectApiService(this._dio);
 
   /// 创建项目
-  Future<ApiResponse<ProjectModel>> createProject(
-    ProjectCreateRequest request,
-  ) async {
+  Future<ApiResponse<ProjectModel>> createProject(ProjectCreateRequest request) async {
     try {
-      final response = await _dio.post(
-        '$_baseUrl/projects',
-        data: request.toJson(),
-      );
+      final response = await _dio.post('/projects', data: request.toJson());
       return ApiResponse.fromJson(
         response.data,
         (json) => ProjectModel.fromJson(json as Map<String, dynamic>),
       );
-    } on DioException catch (e) {
-      throw Exception('创建项目失败: ${e.message}');
+    } catch (e) {
+      throw _handleError(e);
     }
   }
 
   /// 更新项目
-  Future<ApiResponse<ProjectModel>> updateProject(
-    int projectId,
-    ProjectUpdateRequest request,
-  ) async {
+  Future<ApiResponse<ProjectModel>> updateProject(int projectId, ProjectUpdateRequest request) async {
     try {
-      final response = await _dio.put(
-        '$_baseUrl/projects/$projectId',
-        data: request.toJson(),
-      );
+      final response = await _dio.put('/projects/$projectId', data: request.toJson());
       return ApiResponse.fromJson(
         response.data,
         (json) => ProjectModel.fromJson(json as Map<String, dynamic>),
       );
-    } on DioException catch (e) {
-      throw Exception('更新项目失败: ${e.message}');
+    } catch (e) {
+      throw _handleError(e);
     }
   }
 
   /// 删除项目
   Future<ApiResponse<void>> deleteProject(int projectId) async {
     try {
-      final response = await _dio.delete('$_baseUrl/projects/$projectId');
+      final response = await _dio.delete('/projects/$projectId');
+      return ApiResponse.fromJson(response.data, null);
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  /// 获取项目详情
+  Future<ApiResponse<ProjectModel>> getProject(int projectId) async {
+    try {
+      final response = await _dio.get('/projects/$projectId');
       return ApiResponse.fromJson(
         response.data,
-        (json) => null,
+        (json) => ProjectModel.fromJson(json as Map<String, dynamic>),
       );
-    } on DioException catch (e) {
-      throw Exception('删除项目失败: ${e.message}');
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  /// 分页获取项目列表
+  Future<ApiResponse<PageResponse<ProjectModel>>> getProjects({
+    ProjectStatus? status,
+    int? creatorId,
+    String? keyword,
+    int page = 0,
+    int size = 10,
+  }) async {
+    try {
+      final queryParams = <String, dynamic>{
+        'page': page,
+        'size': size,
+      };
+      
+      if (status != null) queryParams['status'] = status.code;
+      if (creatorId != null) queryParams['creatorId'] = creatorId;
+      if (keyword != null && keyword.isNotEmpty) queryParams['keyword'] = keyword;
+
+      final response = await _dio.get('/projects', queryParameters: queryParams);
+      return ApiResponse.fromJson(
+        response.data,
+        (json) => PageResponse.fromJson(
+          json as Map<String, dynamic>,
+          (item) => ProjectModel.fromJson(item as Map<String, dynamic>),
+        ),
+      );
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  /// 获取我的项目
+  Future<ApiResponse<List<ProjectModel>>> getMyProjects() async {
+    try {
+      final response = await _dio.get('/projects/my');
+      return ApiResponse.fromJson(
+        response.data,
+        (json) => (json as List<dynamic>)
+            .map((item) => ProjectModel.fromJson(item as Map<String, dynamic>))
+            .toList(),
+      );
+    } catch (e) {
+      throw _handleError(e);
     }
   }
 
   /// 获取即将到期的项目
-  Future<ApiResponse<List<ProjectModel>>> getProjectsNearDeadline({
-    int days = 7,
-  }) async {
+  Future<ApiResponse<List<ProjectModel>>> getProjectsNearDeadline() async {
     try {
-      final response = await _dio.get(
-        '$_baseUrl/projects/near-deadline',
-        queryParameters: {'days': days},
-      );
+      final response = await _dio.get('/projects/near-deadline');
       return ApiResponse.fromJson(
         response.data,
-        (json) => (json as List)
+        (json) => (json as List<dynamic>)
             .map((item) => ProjectModel.fromJson(item as Map<String, dynamic>))
             .toList(),
       );
-    } on DioException catch (e) {
-      throw Exception('获取即将到期项目失败: ${e.message}');
+    } catch (e) {
+      throw _handleError(e);
     }
   }
-}
 
-/**
- * 分页响应模型
- */
-class PaginatedResponse<T> {
-  final List<T> content;
-  final int totalElements;
-  final int totalPages;
-  final int number;
-  final int size;
+  /// 获取已过期的项目
+  Future<ApiResponse<List<ProjectModel>>> getOverdueProjects() async {
+    try {
+      final response = await _dio.get('/projects/overdue');
+      return ApiResponse.fromJson(
+        response.data,
+        (json) => (json as List<dynamic>)
+            .map((item) => ProjectModel.fromJson(item as Map<String, dynamic>))
+            .toList(),
+      );
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
 
-  const PaginatedResponse({
-    required this.content,
-    required this.totalElements,
-    required this.totalPages,
-    required this.number,
-    required this.size,
-  });
-
-  factory PaginatedResponse.fromJson(
-    Map<String, dynamic> json,
-    T Function(Object? json) fromJsonT,
-  ) {
-    return PaginatedResponse(
-      content: (json['content'] as List)
-          .map((item) => fromJsonT(item))
-          .toList(),
-      totalElements: json['totalElements'] as int,
-      totalPages: json['totalPages'] as int,
-      number: json['number'] as int,
-      size: json['size'] as int,
+  /// 处理错误
+  Exception _handleError(dynamic error) {
+    if (error is DioException) {
+      if (error.response != null) {
+        final statusCode = error.response!.statusCode ?? 0;
+        final message = error.response!.data['message'] ?? '请求失败';
+        return NetworkException(
+          message: message,
+          statusCode: statusCode,
+          originalError: error,
+        );
+      } else {
+        return const NetworkException(message: '网络连接失败');
+      }
+    }
+    return NetworkException(
+      message: error.toString(),
+      originalError: error,
     );
   }
 }

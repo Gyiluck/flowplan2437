@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+import java.net.InetAddress;
+
 /**
  * 审计日志实体类
  */
@@ -37,13 +39,13 @@ public class AuditLog extends BaseEntity {
     private SysUser operator;
     
     /**
-     * 操作类型
+     * 操作类型：CREATE/UPDATE/DELETE/LOGIN/LOGOUT
      */
     @Column(name = "operation_type", nullable = false, length = 30)
     private String operationType;
     
     /**
-     * 资源类型
+     * 资源类型：PROJECT/TODO/USER/EXCEL_PLAN
      */
     @Column(name = "resource_type", nullable = false, length = 30)
     private String resourceType;
@@ -55,15 +57,15 @@ public class AuditLog extends BaseEntity {
     private Long resourceId;
     
     /**
-     * 变更前值 (JSON格式)
+     * 变更前值(JSON格式)
      */
-    @Column(name = "old_value", columnDefinition = "JSONB")
+    @Column(name = "old_value", columnDefinition = "jsonb")
     private String oldValue;
     
     /**
-     * 变更后值 (JSON格式)
+     * 变更后值(JSON格式)
      */
-    @Column(name = "new_value", columnDefinition = "JSONB")
+    @Column(name = "new_value", columnDefinition = "jsonb")
     private String newValue;
     
     /**

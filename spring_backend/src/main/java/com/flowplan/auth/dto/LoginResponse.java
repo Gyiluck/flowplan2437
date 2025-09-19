@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 
 /**
  * 登录响应DTO
+ * 
+ * @author FlowPlan Team
  */
 @Data
 @Builder
@@ -25,7 +27,12 @@ public class LoginResponse {
     private String refreshToken;
     
     /**
-     * 令牌过期时间（秒）
+     * 令牌类型
+     */
+    private String tokenType = "Bearer";
+    
+    /**
+     * 过期时间(秒)
      */
     private Long expiresIn;
     
@@ -34,6 +41,9 @@ public class LoginResponse {
      */
     private UserInfo user;
     
+    /**
+     * 用户信息内部类
+     */
     @Data
     @Builder
     @NoArgsConstructor

@@ -1,66 +1,46 @@
-import '../entities/project.dart';
+import '../../data/models/project_model.dart';
+import '../../data/models/api_response.dart';
 
 /**
  * 项目仓储接口
  */
 abstract class ProjectRepository {
-  /// 获取项目列表
-  Future<List<Project>> getProjects({
-    int page = 0,
-    int size = 10,
+  /// 创建项目
+  Future<ProjectModel> createProject(ProjectCreateRequest request);
+
+  /// 更新项目
+  Future<ProjectModel> updateProject(int projectId, ProjectUpdateRequest request);
+
+  /// 删除项目
+  Future<void> deleteProject(int projectId);
+
+  /// 获取项目详情
+  Future<ProjectModel> getProject(int projectId);
+
+  /// 分页获取项目列表
+  Future<PageResponse<ProjectModel>> getProjects({
     ProjectStatus? status,
     int? creatorId,
     String? keyword,
+    int page = 0,
+    int size = 10,
   });
-  
-  /// 获取项目详情
-  Future<Project> getProject(int projectId);
-  
-  /// 创建项目
-  Future<Project> createProject(ProjectCreateRequest request);
-  
-  /// 更新项目
-  Future<Project> updateProject(int projectId, ProjectUpdateRequest request);
-  
-  /// 删除项目
-  Future<void> deleteProject(int projectId);
-  
+
+  /// 获取我的项目列表
+  Future<List<ProjectModel>> getMyProjects();
+
   /// 获取即将到期的项目
-  Future<List<Project>> getProjectsNearDeadline(int days);
-}
+  Future<List<ProjectModel>> getProjectsNearDeadline();
 
-/**
- * 项目创建请求
- */
-class ProjectCreateRequest {
-  final String projectName;
-  final String? description;
-  final Priority priority;
-  final DateTime? deadline;
+  /// 获取已过期的项目
+  Future<List<ProjectModel>> getOverdueProjects();
 
-  ProjectCreateRequest({
-    required this.projectName,
-    this.description,
-    this.priority = Priority.medium,
-    this.deadline,
-  });
-}
+  /// 缓存项目列表
+  Future<void> cacheProjects(List<ProjectModel> projects);
 
-/**
- * 项目更新请求
- */
-class ProjectUpdateRequest {
-  final String? projectName;
-  final String? description;
-  final ProjectStatus? status;
-  final Priority? priority;
-  final DateTime? deadline;
+  /// 获取缓存的项目列表
+  Future<List<ProjectModel>?> getCachedProjects();
 
-  ProjectUpdateRequest({
-    this.projectName,
-    this.description,
-    this.status,
-    this.priority,
-    this.deadline,
-  });
+  /// 清除项目缓存
+  Future<void> clearProjectCache();
 }

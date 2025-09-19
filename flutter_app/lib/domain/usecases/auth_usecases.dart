@@ -1,53 +1,222 @@
-import '../repositories/auth_repository.dart';
-import '../entities/user.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../../data/models/user_model.dart';
+import '../../data/models/api_response.dart';
 
 /**
- * 登录用例
+ * 认证用例
  */
-class LoginUseCase {
-  final AuthRepository _authRepository;
+class AuthUseCases {
+  final AuthRepository _repository;
 
-  LoginUseCase(this._authRepository);
+  AuthUseCases(this._repository);
 
-  Future<LoginResult> execute(String username, String password) async {
-    if (username.isEmpty || password.isEmpty) {
-      throw Exception('用户名和密码不能为空');
+  /// 用户登录用例
+  Future<LoginResult> login({
+    required String username,
+    required String password,
+    bool rememberMe = false,
+  }) async {
+    try {
+      if (username.trim().isEmpty) {
+        return LoginResult.failure('用户名不能为空');
+      }
+
+      if (password.trim().isEmpty) {
+        return LoginResult.failure('密码不能为空');
+      }
+
+      final request = LoginRequest(
+        username: username.trim(),
+        password: password,
+        rememberMe: rememberMe,
+      );
+
+      final response = await _repository.login(request);
+      
+      return LoginResult.success(response);
+    } on BusinessException catch (e) {
+      return LoginResult.failure(e.message);
+    } on NetworkException catch (e) {
+      return LoginResult.failure(e.message);
+    } catch (e) {
+      return LoginResult.failure('登录失败：${e.toString()}');
     }
+  }
 
-    if (username.length < 3) {
-      throw Exception('用户名长度不能少于3位');
+  /// 用户登出用例
+  Future<LogoutResult> logout() async {
+    try {
+      await _repository.logout();
+      return LogoutResult.success();
+    } catch (e) {
+      return LogoutResult.failure('登出失败：${e.toString()}');
     }
+  }
 
-    if (password.length < 6) {
-      throw Exception('密码长度不能少于6位');
+  /// 检查登录状态用例
+  Future<bool> isLoggedIn() async {
+    try {
+      return await _repository.isLoggedIn();
+    } catch (e) {
+      return false;
     }
+  }
 
-    return await _authRepository.login(username, password);
+  /// 获取当前用户信息用例
+  Future<UserResult> getCurrentUser() async {
+    try {
+      final userInfo = await _repository.getCurrentUser();
+      return UserResult.success(userInfo);
+    } on BusinessException catch (e) {
+      return UserResult.failure(e.message);
+    } on NetworkException catch (e) {
+      return UserResult.failure(e.message);
+    } catch (e) {
+      return UserResult.failure('获取用户信息失败：${e.toString()}');
+    }
+  }
+
+  /// 获取本地存储的用户信息用例
+  Future<UserInfo?> getStoredUserInfo() async {
+    try {
+      return await _repository.getStoredUserInfo();
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 刷新Token用例
+  Future<RefreshTokenResult> refreshToken() async {
+    try {
+      final response = await _repository.refreshToken();
+      return RefreshTokenResult.success(response);
+    } on BusinessException catch (e) {
+      return RefreshTokenResult.failure(e.message);
+    } on NetworkException catch (e) {
+      return RefreshTokenResult.failure(e.message);
+    } catch (e) {
+      return RefreshTokenResult.failure('Token刷新失败：${e.toString()}');
+    }
+  }
+
+  /// 验证Token用例
+  Future<bool> validateToken() async {
+    try {
+      return await _repository.validateToken();
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// 清除认证数据用例
+  Future<void> clearAuthData() async {
+    try {
+      await _repository.clearAuthData();
+    } catch (e) {
+      // 静默处理错误
+    }
   }
 }
 
-/**
- * 登出用例
- */
-class LogoutUseCase {
-  final AuthRepository _authRepository;
+/// 登录结果
+class LoginResult {
+  final bool isSuccess;
+  final String? errorMessage;
+  final LoginResponse? data;
 
-  LogoutUseCase(this._authRepository);
+  LoginResult._({
+    required this.isSuccess,
+    this.errorMessage,
+    this.data,
+  });
 
-  Future<void> execute() async {
-    await _authRepository.logout();
+  factory LoginResult.success(LoginResponse data) {
+    return LoginResult._(
+      isSuccess: true,
+      data: data,
+    );
+  }
+
+  factory LoginResult.failure(String message) {
+    return LoginResult._(
+      isSuccess: false,
+      errorMessage: message,
+    );
   }
 }
 
-/**
- * 获取当前用户用例
- */
-class GetCurrentUserUseCase {
-  final AuthRepository _authRepository;
+/// 登出结果
+class LogoutResult {
+  final bool isSuccess;
+  final String? errorMessage;
 
-  GetCurrentUserUseCase(this._authRepository);
+  LogoutResult._({
+    required this.isSuccess,
+    this.errorMessage,
+  });
 
-  Future<User?> execute() async {
-    return await _authRepository.getCurrentUser();
+  factory LogoutResult.success() {
+    return LogoutResult._(isSuccess: true);
+  }
+
+  factory LogoutResult.failure(String message) {
+    return LogoutResult._(
+      isSuccess: false,
+      errorMessage: message,
+    );
+  }
+}
+
+/// 用户信息结果
+class UserResult {
+  final bool isSuccess;
+  final String? errorMessage;
+  final UserInfo? data;
+
+  UserResult._({
+    required this.isSuccess,
+    this.errorMessage,
+    this.data,
+  });
+
+  factory UserResult.success(UserInfo data) {
+    return UserResult._(
+      isSuccess: true,
+      data: data,
+    );
+  }
+
+  factory UserResult.failure(String message) {
+    return UserResult._(
+      isSuccess: false,
+      errorMessage: message,
+    );
+  }
+}
+
+/// Token刷新结果
+class RefreshTokenResult {
+  final bool isSuccess;
+  final String? errorMessage;
+  final LoginResponse? data;
+
+  RefreshTokenResult._({
+    required this.isSuccess,
+    this.errorMessage,
+    this.data,
+  });
+
+  factory RefreshTokenResult.success(LoginResponse data) {
+    return RefreshTokenResult._(
+      isSuccess: true,
+      data: data,
+    );
+  }
+
+  factory RefreshTokenResult.failure(String message) {
+    return RefreshTokenResult._(
+      isSuccess: false,
+      errorMessage: message,
+    );
   }
 }

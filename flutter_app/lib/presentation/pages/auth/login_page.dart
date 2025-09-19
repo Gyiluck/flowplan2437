@@ -152,6 +152,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   
                   // 测试账号提示
                   _buildTestAccountHint(),
+                  const SizedBox(height: 16),
+                  
+                  // 注册链接
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('没有账户？'),
+                      TextButton(
+                        onPressed: () => context.push('/register'),
+                        child: const Text('立即注册'),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

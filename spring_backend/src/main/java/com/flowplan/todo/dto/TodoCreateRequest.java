@@ -11,7 +11,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 创建待办任务请求DTO
+ * 待办创建请求DTO
+ * 
+ * @author FlowPlan Team
  */
 @Data
 public class TodoCreateRequest {
@@ -26,13 +28,13 @@ public class TodoCreateRequest {
      * 待办标题
      */
     @NotBlank(message = "待办标题不能为空")
-    @Size(max = 200, message = "标题长度不能超过200字符")
+    @Size(max = 200, message = "待办标题长度不能超过200个字符")
     private String title;
     
     /**
      * 待办描述
      */
-    @Size(max = 5000, message = "描述长度不能超过5000字符")
+    @Size(max = 5000, message = "待办描述长度不能超过5000个字符")
     private String description;
     
     /**
@@ -41,9 +43,9 @@ public class TodoCreateRequest {
     private Priority priority = Priority.MEDIUM;
     
     /**
-     * 任务类型
+     * 待办类型
      */
-    @NotNull(message = "任务类型不能为空")
+    @NotNull(message = "待办类型不能为空")
     private TodoType todoType;
     
     /**

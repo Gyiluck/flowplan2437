@@ -1,57 +1,95 @@
 import 'package:dio/dio.dart';
 import '../../models/user_model.dart';
+import '../../models/api_response.dart';
 
 /**
  * 认证API服务
  */
 class AuthApiService {
   final Dio _dio;
-  final String _baseUrl;
-
-  AuthApiService(this._dio, {String? baseUrl}) 
-      : _baseUrl = baseUrl ?? 'http://localhost:8080/api';
+  
+  AuthApiService(this._dio);
 
   /// 用户登录
-  Future<ApiResponse<LoginResponseModel>> login(
-    Map<String, dynamic> loginRequest,
-  ) async {
+  Future<ApiResponse<LoginResponse>> login(LoginRequest request) async {
     try {
-      final response = await _dio.post(
-        '$_baseUrl/auth/login',
-        data: loginRequest,
-      );
+      final response = await _dio.post('/auth/login', data: request.toJson());
       return ApiResponse.fromJson(
         response.data,
-        (json) => LoginResponseModel.fromJson(json as Map<String, dynamic>),
+        (json) => LoginResponse.fromJson(json as Map<String, dynamic>),
       );
-    } on DioException catch (e) {
-      throw Exception('登录失败: ${e.message}');
+    } catch (e) {
+      throw _handleError(e);
     }
   }
 
-  /// 刷新令牌
-  Future<ApiResponse<LoginResponseModel>> refreshToken() async {
+  /// 刷新Token
+  Future<ApiResponse<LoginResponse>> refreshToken() async {
     try {
-      final response = await _dio.post('$_baseUrl/auth/refresh');
+      final response = await _dio.post('/auth/refresh');
       return ApiResponse.fromJson(
         response.data,
-        (json) => LoginResponseModel.fromJson(json as Map<String, dynamic>),
+        (json) => LoginResponse.fromJson(json as Map<String, dynamic>),
       );
-    } on DioException catch (e) {
-      throw Exception('刷新令牌失败: ${e.message}');
+    } catch (e) {
+      throw _handleError(e);
     }
   }
 
   /// 用户登出
   Future<ApiResponse<void>> logout() async {
     try {
-      final response = await _dio.post('$_baseUrl/auth/logout');
+      final response = await _dio.post('/auth/logout');
+      return ApiResponse.fromJson(response.data, null);
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  /// 验证Token
+  Future<ApiResponse<bool>> validateToken() async {
+    try {
+      final response = await _dio.get('/auth/validate');
       return ApiResponse.fromJson(
         response.data,
-        (json) => null,
+        (json) => json as bool,
       );
-    } on DioException catch (e) {
-      throw Exception('登出失败: ${e.message}');
+    } catch (e) {
+      throw _handleError(e);
     }
+  }
+
+  /// 获取当前用户信息
+  Future<ApiResponse<UserInfo>> getCurrentUser() async {
+    try {
+      final response = await _dio.get('/auth/me');
+      return ApiResponse.fromJson(
+        response.data,
+        (json) => UserInfo.fromJson(json as Map<String, dynamic>),
+      );
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  /// 处理错误
+  Exception _handleError(dynamic error) {
+    if (error is DioException) {
+      if (error.response != null) {
+        final statusCode = error.response!.statusCode ?? 0;
+        final message = error.response!.data['message'] ?? '请求失败';
+        return NetworkException(
+          message: message,
+          statusCode: statusCode,
+          originalError: error,
+        );
+      } else {
+        return const NetworkException(message: '网络连接失败');
+      }
+    }
+    return NetworkException(
+      message: error.toString(),
+      originalError: error,
+    );
   }
 }

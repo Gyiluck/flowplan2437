@@ -1,13 +1,11 @@
 package com.flowplan.entity.enums;
 
-import lombok.Getter;
-
 /**
  * 项目状态枚举
+ * 
+ * @author FlowPlan Team
  */
-@Getter
 public enum ProjectStatus {
-    
     /**
      * 规划中
      */
@@ -39,5 +37,25 @@ public enum ProjectStatus {
     ProjectStatus(String code, String description) {
         this.code = code;
         this.description = description;
+    }
+    
+    public String getCode() {
+        return code;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+    
+    /**
+     * 根据代码获取枚举
+     */
+    public static ProjectStatus fromCode(String code) {
+        for (ProjectStatus status : values()) {
+            if (status.code.equals(code)) {
+                return status;
+            }
+        }
+        throw new IllegalArgumentException("Invalid project status code: " + code);
     }
 }

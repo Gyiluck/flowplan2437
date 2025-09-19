@@ -6,7 +6,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.lang.NonNull;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,55 +21,81 @@ import java.io.IOException;
 
 /**
  * JWT认证过滤器
+ * 
+ * @author FlowPlan Team
  */
 @Slf4j
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     
-    private final JwtTokenUtil jwtTokenUtil;
-    private final UserDetailsService userDetailsService;
+    @Autowired
+    private UserDetailsService userDetailsService;
     
-    public JwtAuthenticationFilter(JwtTokenUtil jwtTokenUtil, UserDetailsService userDetailsService) {
-        this.jwtTokenUtil = jwtTokenUtil;
-        this.userDetailsService = userDetailsService;
-    }
+    @Autowired
+    private JwtTokenUtil jwtTokenUtil;
+    
+    @Value("${jwt.header}")
+    private String tokenHeader;
+    
+    @Value("${jwt.prefix}")
+    private String tokenPrefix;
     
     @Override
-    protected void doFilterInternal(@NonNull HttpServletRequest request, 
-                                  @NonNull HttpServletResponse response, 
-                                  @NonNull FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, 
+                                  HttpServletResponse response, 
+                                  FilterChain chain) throws ServletException, IOException {
         
         try {
-            String jwt = parseJwt(request);
-            if (jwt != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            String jwt = getJwtFromRequest(request);
+            
+            if (StringUtils.hasText(jwt) && SecurityContextHolder.getContext().getAuthentication() == null) {
                 String username = jwtTokenUtil.getUsernameFromToken(jwt);
                 
-                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                if (jwtTokenUtil.validateToken(jwt, userDetails)) {
-                    UsernamePasswordAuthenticationToken authentication = 
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                if (StringUtils.hasText(username)) {
+                    UserDetails userDetails = userDetailsService.loadUserByUsername(username);
                     
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    // 验证Token是否有效
+                    if (jwtTokenUtil.validateToken(jwt, userDetails)) {
+                        UsernamePasswordAuthenticationToken authentication = 
+                                new UsernamePasswordAuthenticationToken(
+                                        userDetails, null, userDetails.getAuthorities());
+                        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                        log.debug(\"用户 {} 认证成功\", username);
+                    } else {
+                        log.warn(\"用户 {} 的Token验证失败\", username);
+                    }
                 }
             }
-        } catch (Exception e) {
-            log.error("Cannot set user authentication: {}", e.getMessage());
+        } catch (Exception ex) {
+            log.error(\"用户认证失败: {}\", ex.getMessage());
+            // 不抛出异常，让请求继续，由其他安全组件处理
         }
         
-        filterChain.doFilter(request, response);
+        chain.doFilter(request, response);
     }
     
     /**
-     * 从请求头中解析JWT令牌
+     * 从请求中提取JWT Token
      */
-    private String parseJwt(HttpServletRequest request) {
-        String headerAuth = request.getHeader("Authorization");
-        
-        if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
-            return headerAuth.substring(7);
+    private String getJwtFromRequest(HttpServletRequest request) {
+        String bearerToken = request.getHeader(tokenHeader);
+        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith(tokenPrefix)) {
+            return bearerToken.substring(tokenPrefix.length());
         }
-        
         return null;
+    }
+    
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+        String path = request.getRequestURI();
+        
+        // 白名单路径，不需要JWT认证
+        return path.startsWith(\"/api/auth/\") ||
+               path.startsWith(\"/api/public/\") ||
+               path.startsWith(\"/actuator/\") ||
+               path.equals(\"/api/\") ||
+               path.equals(\"/\");
     }
 }

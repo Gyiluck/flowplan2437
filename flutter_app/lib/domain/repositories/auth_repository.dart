@@ -1,38 +1,34 @@
-import '../entities/user.dart';
+import '../../data/models/user_model.dart';
+import '../../data/models/api_response.dart';
 
 /**
  * 认证仓储接口
  */
 abstract class AuthRepository {
   /// 用户登录
-  Future<LoginResult> login(String username, String password);
-  
-  /// 刷新令牌
-  Future<LoginResult> refreshToken();
-  
+  Future<LoginResponse> login(LoginRequest request);
+
+  /// 刷新Token
+  Future<LoginResponse> refreshToken();
+
   /// 用户登出
   Future<void> logout();
-  
+
+  /// 验证Token是否有效
+  Future<bool> validateToken();
+
+  /// 获取当前用户信息
+  Future<UserInfo> getCurrentUser();
+
   /// 检查是否已登录
   Future<bool> isLoggedIn();
-  
-  /// 获取当前用户信息
-  Future<User?> getCurrentUser();
-}
 
-/**
- * 登录结果
- */
-class LoginResult {
-  final String token;
-  final String refreshToken;
-  final int expiresIn;
-  final User user;
+  /// 获取本地存储的Token
+  Future<String?> getStoredToken();
 
-  LoginResult({
-    required this.token,
-    required this.refreshToken,
-    required this.expiresIn,
-    required this.user,
-  });
+  /// 获取本地存储的用户信息
+  Future<UserInfo?> getStoredUserInfo();
+
+  /// 清除认证数据
+  Future<void> clearAuthData();
 }

@@ -1,110 +1,267 @@
-# Spring Boot应用配置
+# FlowPlan Spring Boot Application Configuration
 
-## 服务器配置
 server:
   port: 8080
   servlet:
     context-path: /api
-    encoding:
-      charset: UTF-8
-      enabled: true
-      force: true
+  compression:
+    enabled: true
 
-## Spring配置
 spring:
   application:
     name: flowplan-backend
   
-  ## 数据源配置
+  # 数据库配置
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:flowplan}?useSSL=false&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-    username: ${DB_USERNAME:flowplan_user}
-    password: ${DB_PASSWORD:flowplan_pass}
+    url: jdbc:postgresql://localhost:5432/flowplan
+    username: flowplan
+    password: flowplan123
     driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: 10
+      maximum-pool-size: 20
       minimum-idle: 5
       connection-timeout: 30000
       idle-timeout: 600000
       max-lifetime: 1800000
+      leak-detection-threshold: 60000
   
-  ## JPA配置
+  # JPA配置
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.SnakeCasePhysicalNamingStrategy
     show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
-    open-in-view: false
+        use_sql_comments: false
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+        batch_versioned_data: true
   
-  ## Redis配置
+  # Redis配置
   redis:
-    host: ${REDIS_HOST:localhost}
-    port: ${REDIS_PORT:6379}
-    password: ${REDIS_PASSWORD:}
-    timeout: 2000ms
+    host: localhost
+    port: 6379
+    password: 
+    database: 0
+    timeout: 5000ms
     lettuce:
       pool:
         max-active: 8
-        max-wait: -1ms
         max-idle: 8
         min-idle: 0
+        max-wait: -1ms
   
-  ## 邮件配置
+  # 邮件配置
   mail:
-    host: ${MAIL_HOST:smtp.example.com}
-    port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME:noreply@example.com}
-    password: ${MAIL_PASSWORD:your-mail-password}
+    host: smtp.example.com
+    port: 587
+    username: noreply@flowplan.com
+    password: mail_password
     properties:
       mail:
         smtp:
           auth: true
           starttls:
             enable: true
+            required: true
   
-  ## 文件上传配置
+  # 文件上传配置
   servlet:
     multipart:
-      max-file-size: ${MAX_FILE_SIZE:10MB}
-      max-request-size: 50MB
+      max-file-size: 50MB
+      max-request-size: 100MB
       enabled: true
+  
+  # 国际化配置
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+    cache-duration: 3600
 
-## JWT配置
+# JWT配置
 jwt:
-  secret: ${JWT_SECRET:your-secret-key-here}
-  expiration: ${JWT_EXPIRATION:86400}
-  refresh-expiration: 604800
+  secret: flowplan_jwt_secret_key_2024_super_secure_key_for_token_generation
+  expiration: 86400000  # 24小时 (毫秒)
+  refresh-expiration: 604800000  # 7天 (毫秒)
+  header: Authorization
+  prefix: "Bearer "
 
-## AI服务配置
+# AI服务配置
 ai:
-  api-key: ${AI_API_KEY:your-ai-api-key}
-  api-url: ${AI_API_URL:https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation}
+  tongyi:
+    api-key: ${TONGYI_API_KEY:your_tongyi_api_key}
+    base-url: https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation
+    model: qwen-turbo
+    timeout: 30000
+  
+  features:
+    requirement-analysis: true
+    document-generation: true
+    smart-suggestions: true
 
-## 文件存储配置
+# 文件存储配置
 file:
-  storage-path: ${FILE_STORAGE_PATH:./uploads}
+  upload:
+    path: ${user.home}/flowplan/uploads
+    excel-path: ${file.upload.path}/excel
+    documents-path: ${file.upload.path}/documents
+    avatars-path: ${file.upload.path}/avatars
+  
+  allowed-extensions:
+    excel: .xlsx,.xls
+    documents: .pdf,.doc,.docx,.txt,.md
+    images: .jpg,.jpeg,.png,.gif,.bmp
 
-## 日志配置
+# 日志配置
 logging:
   level:
     com.flowplan: DEBUG
     org.springframework.security: DEBUG
     org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
     file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
   file:
     name: logs/flowplan.log
+    max-size: 100MB
+    max-history: 30
 
-## Actuator配置
+# 管理端点配置
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
+      base-path: /actuator
   endpoint:
     health:
       show-details: when-authorized
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# 应用信息
+info:
+  app:
+    name: FlowPlan
+    description: 需求全生命周期智能管理平台
+    version: 1.0.0
+    contact:
+      name: FlowPlan Team
+      email: team@flowplan.com
+
+# 跨域配置
+cors:
+  allowed-origins: 
+    - http://localhost:3000
+    - http://localhost:8080
+    - http://127.0.0.1:3000
+  allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+  allowed-headers: "*"
+  allow-credentials: true
+  max-age: 3600
+
+# 业务配置
+business:
+  # 项目配置
+  project:
+    max-projects-per-user: 50
+    default-deadline-days: 30
+  
+  # 待办配置
+  todo:
+    max-todos-per-project: 1000
+    auto-assignment: true
+    reminder-hours: [24, 4, 1]  # 提醒时间点（小时）
+  
+  # Excel处理配置
+  excel:
+    max-sheets: 10
+    max-rows-per-sheet: 10000
+    supported-versions: [2007, 2010, 2013, 2016, 2019]
+  
+  # 通知配置
+  notification:
+    email-enabled: true
+    sms-enabled: false
+    push-enabled: true
+    digest-hour: 9  # 每日摘要发送时间
+
+---
+# 开发环境配置
+spring:
+  config:
+    activate:
+      on-profile: dev
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/flowplan_dev
+  
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    com.flowplan: DEBUG
+    root: INFO
+
+---
+# 测试环境配置
+spring:
+  config:
+    activate:
+      on-profile: test
+  
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+
+---
+# 生产环境配置
+spring:
+  config:
+    activate:
+      on-profile: prod
+  
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+  
+  jpa:
+    show-sql: false
+  
+  redis:
+    host: ${REDIS_HOST}
+    port: ${REDIS_PORT}
+    password: ${REDIS_PASSWORD}
+
+jwt:
+  secret: ${JWT_SECRET}
+
+ai:
+  tongyi:
+    api-key: ${TONGYI_API_KEY}
+
+logging:
+  level:
+    com.flowplan: INFO
+    root: WARN

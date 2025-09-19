@@ -37,7 +37,7 @@ public class Note extends BaseEntity {
     private Project project;
     
     /**
-     * 关联待办ID (可选)
+     * 关联待办ID(可选)
      */
     @Column(name = "todo_id")
     private Long todoId;
@@ -62,7 +62,7 @@ public class Note extends BaseEntity {
     private String content;
     
     /**
-     * 笔记类型
+     * 笔记类型：GENERAL-通用, MEETING-会议, SOLUTION-解决方案, ISSUE-问题
      */
     @Column(name = "note_type", length = 20)
     private String noteType = "GENERAL";
