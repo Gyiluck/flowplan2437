@@ -8,7 +8,17 @@ group = 'com.flowplan'
 version = '1.0.0'
 
 java {
-    sourceCompatibility = '17'
+    sourceCompatibility = '21'
+    targetCompatibility = '21'
+    
+    // 启用预览特性(虚拟线程、模式匹配等)
+    compileJava {
+        options.compilerArgs += ['--enable-preview']
+    }
+    
+    test {
+        jvmArgs += ['--enable-preview']
+    }
 }
 
 configurations {
@@ -31,6 +41,10 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    
+    // WebSocket支持
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    implementation 'org.springframework.security:spring-security-messaging'
     
     // 数据库驱动
     runtimeOnly 'org.postgresql:postgresql'

@@ -1,7 +1,8 @@
 # 多阶段构建Dockerfile for FlowPlan Spring Boot Backend
+# 使用Java 21 LTS优化性能
 
 # 第一阶段：构建阶段
-FROM openjdk:17-jdk-slim AS builder
+FROM openjdk:21-jdk-slim AS builder
 
 # 设置工作目录
 WORKDIR /app
@@ -25,7 +26,7 @@ COPY src src
 RUN ./gradlew build --no-daemon -x test
 
 # 第二阶段：运行阶段
-FROM openjdk:17-jre-slim
+FROM openjdk:21-jre-slim
 
 # 安装必要的工具
 RUN apt-get update && apt-get install -y \
@@ -63,8 +64,8 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD curl -f http://localhost:8080/api/actuator/health || exit 1
 
-# 设置JVM参数
-ENV JAVA_OPTS="-Xms512m -Xmx1024m -XX:+UseG1GC -XX:+UseContainerSupport"
+# 设置JVM参数优化Java 21性能
+ENV JAVA_OPTS="-Xms512m -Xmx2g -XX:+UseZGC -XX:+UnlockExperimentalVMOptions --enable-preview -XX:+UseContainerSupport"
 
 # 使用dumb-init作为PID 1，处理信号
 ENTRYPOINT ["dumb-init", "--", "./entrypoint.sh"]
