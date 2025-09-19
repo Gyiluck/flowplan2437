@@ -61,7 +61,7 @@ dev_dependencies:
   # 代码生成
   build_runner: ^2.4.7
   riverpod_generator: ^2.3.11
-  custom_lint: ^0.5.7
+  custom_lint: ^0.7.0
   riverpod_lint: ^2.3.9
   drift_dev: ^2.14.1
   retrofit_generator: ^8.1.0

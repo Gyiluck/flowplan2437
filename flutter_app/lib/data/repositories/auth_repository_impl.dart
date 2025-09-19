@@ -2,6 +2,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../../domain/entities/user.dart';
 import '../datasources/remote/auth_api_service.dart';
 import '../datasources/local/auth_local_data_source.dart';
+import '../models/user_model.dart';
 
 /**
  * 认证仓储实现

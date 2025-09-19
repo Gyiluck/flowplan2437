@@ -1,27 +1,57 @@
 import 'package:dio/dio.dart';
-import 'package:retrofit/retrofit.dart';
-import '../models/user_model.dart';
-
-part 'auth_api_service.g.dart';
+import '../../models/user_model.dart';
 
 /**
  * 认证API服务
  */
-@RestApi()
-abstract class AuthApiService {
-  factory AuthApiService(Dio dio, {String baseUrl}) = _AuthApiService;
+class AuthApiService {
+  final Dio _dio;
+  final String _baseUrl;
+
+  AuthApiService(this._dio, {String? baseUrl}) 
+      : _baseUrl = baseUrl ?? 'http://localhost:8080/api';
 
   /// 用户登录
-  @POST('/auth/login')
   Future<ApiResponse<LoginResponseModel>> login(
-    @Body() Map<String, dynamic> loginRequest,
-  );
+    Map<String, dynamic> loginRequest,
+  ) async {
+    try {
+      final response = await _dio.post(
+        '$_baseUrl/auth/login',
+        data: loginRequest,
+      );
+      return ApiResponse.fromJson(
+        response.data,
+        (json) => LoginResponseModel.fromJson(json as Map<String, dynamic>),
+      );
+    } on DioException catch (e) {
+      throw Exception('登录失败: ${e.message}');
+    }
+  }
 
   /// 刷新令牌
-  @POST('/auth/refresh')
-  Future<ApiResponse<LoginResponseModel>> refreshToken();
+  Future<ApiResponse<LoginResponseModel>> refreshToken() async {
+    try {
+      final response = await _dio.post('$_baseUrl/auth/refresh');
+      return ApiResponse.fromJson(
+        response.data,
+        (json) => LoginResponseModel.fromJson(json as Map<String, dynamic>),
+      );
+    } on DioException catch (e) {
+      throw Exception('刷新令牌失败: ${e.message}');
+    }
+  }
 
   /// 用户登出
-  @POST('/auth/logout')
-  Future<ApiResponse<void>> logout();
+  Future<ApiResponse<void>> logout() async {
+    try {
+      final response = await _dio.post('$_baseUrl/auth/logout');
+      return ApiResponse.fromJson(
+        response.data,
+        (json) => null,
+      );
+    } on DioException catch (e) {
+      throw Exception('登出失败: ${e.message}');
+    }
+  }
 }

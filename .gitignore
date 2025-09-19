@@ -1,0 +1,53 @@
+# FlowPlan 项目
+
+## 环境文件
+.env
+.env.local
+.env.*.local
+
+## IDE文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+## 日志文件
+*.log
+logs/
+
+## 临时文件
+temp/
+tmp/
+
+## 构建输出
+build/
+dist/
+target/
+
+## 依赖
+node_modules/
+
+# Flutter相关
+flutter_app/build/
+flutter_app/.dart_tool/
+flutter_app/.packages
+flutter_app/.pub-cache/
+flutter_app/.pub/
+flutter_app/pubspec.lock
+
+# Spring Boot相关
+spring_backend/build/
+spring_backend/target/
+spring_backend/.gradle/
+spring_backend/gradle-wrapper.jar
+
+# 数据库文件
+*.db
+*.sqlite
+
+# 上传文件
+uploads/
+
+# Docker
+docker-compose.override.yml
