@@ -28,7 +28,7 @@ FlowPlan 是面向需求从收集到交付的全生命周期智能管理平台�
 - **Spring Boot 3.2.x** - 企业级后端服务框架
 - **Spring Security + JWT** - 安全认证授权体系
 - **Spring Data JPA** - 数据持久化解决方案
-- **PostgreSQL 13+** - 高性能关系型数据库
+- **PostgreSQL 17** - 高性能关系型数据库
 - **Redis 6+** - 内存缓存和会话管理
 
 ### 🔄 系统架构图
