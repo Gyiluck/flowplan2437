@@ -20,7 +20,7 @@ FlowPlan是一个面向需求全生命周期管理的智能平台，采用现代
 
 ### 整体架构图
 
-```mermaid
+```
 graph TB
     subgraph "客户端层"
         A[📱 Flutter移动端]
@@ -122,14 +122,14 @@ graph TB
 
 | 技术 | 版本 | 选型理由 |
 |------|------|----------|
-| **PostgreSQL** | 13+ | • 功能强大的关系型数据库<br/>• 支持JSON类型<br/>• ACID事务保证 |
+| **PostgreSQL** | 17 | • 功能强大的关系型数据库<br/>• 支持JSON类型<br/>• ACID事务保证 |
 | **Redis** | 6+ | • 高性能内存数据库<br/>• 丰富的数据结构<br/>• 支持持久化 |
 
 ## 模块设计
 
 ### 认证授权模块
 
-```mermaid
+```
 graph TB
     A[用户登录] --> B{验证凭据}
     B -->|成功| C[生成JWT Token]
@@ -150,7 +150,7 @@ graph TB
 
 ### 项目管理模块
 
-```mermaid
+```
 graph LR
     A[项目创建] --> B[团队分配]
     B --> C[权限设置]
@@ -168,7 +168,7 @@ graph LR
 
 ### 任务管理模块
 
-```mermaid
+```
 graph TB
     A[需求输入] --> B[任务创建]
     B --> C[任务分配]
@@ -197,7 +197,7 @@ graph TB
 
 ### Excel处理模块
 
-```mermaid
+```
 graph TB
     A[Excel文件上传] --> B[文件验证]
     B --> C[内容解析]
@@ -215,7 +215,7 @@ graph TB
 
 ### AI智能模块
 
-```mermaid
+```
 graph TB
     A[数据输入] --> B[预处理]
     B --> C[特征提取]
@@ -242,7 +242,7 @@ graph TB
 
 ### 用户操作数据流
 
-```mermaid
+```
 sequenceDiagram
     participant U as 用户
     participant F as Flutter客户端
@@ -270,7 +270,7 @@ sequenceDiagram
 
 ### Excel处理数据流
 
-```mermaid
+```
 sequenceDiagram
     participant U as 用户
     participant F as Flutter客户端

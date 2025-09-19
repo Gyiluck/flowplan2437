@@ -46,7 +46,7 @@
 #### Windows
 ```bash
 # 使用Chocolatey安装
-choco install openjdk17
+choco install openjdk21
 
 # 验证安装
 java -version
@@ -56,7 +56,7 @@ javac -version
 #### macOS
 ```bash
 # 使用Homebrew安装
-brew install openjdk@17
+brew install openjdk@21
 
 # 验证安装
 java -version
@@ -65,9 +65,9 @@ javac -version
 
 #### Linux (Ubuntu)
 ```bash
-# 安装OpenJDK 17
+# 安装OpenJDK 21
 sudo apt update
-sudo apt install openjdk-17-jdk
+sudo apt install openjdk-21-jdk
 
 # 验证安装
 java -version
@@ -111,14 +111,14 @@ docker run --name flowplan-postgres \
   -e POSTGRES_USER=postgres \
   -e POSTGRES_PASSWORD=password \
   -p 5432:5432 \
-  -d postgres:13
+  -d postgres:17
 
 # 验证安装
 docker exec -it flowplan-postgres psql -U postgres -d flowplan -c "SELECT version();"
 ```
 
 #### 直接安装
-按照PostgreSQL官网指导安装，并创建名为 `flowplan` 的数据库。
+按照PostgreSQL官网指导安装17版本，并创建名为 `flowplan` 的数据库。
 
 ### 4. 安装Redis
 

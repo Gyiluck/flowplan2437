@@ -110,8 +110,8 @@
 
 ### 前置要求
 - Flutter SDK >= 3.22.0
-- Java 17+
-- PostgreSQL 13+
+- Java 21
+- PostgreSQL 17
 - Redis 6+
 - Docker & Docker Compose
 

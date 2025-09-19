@@ -33,7 +33,7 @@ FlowPlan 是面向需求从收集到交付的全生命周期智能管理平台�
 
 ### 🔄 系统架构图
 
-```mermaid
+```
 graph TB
     A[📱 Flutter客户端] --> B[🌐 API Gateway]
     B --> C[🔧 Spring Boot后端]
@@ -131,21 +131,21 @@ flowplan/
 | 组件 | 版本要求 | 说明 |
 |------|----------|------|
 | **Flutter SDK** | >= 3.22.0 | 移动端开发框架 |
-| **Java JDK** | 17+ | 后端开发环境 |
-| **PostgreSQL** | 13+ | 主数据库 |
+| **Java JDK** | 21 | 后端开发环境 |
+| **PostgreSQL** | 17 | 主数据库 |
 | **Redis** | 6+ | 缓存数据库 |
 | **Docker** | 20.10+ | 可选，用于容器化部署 |
 
 ### 🛠️ 安装与运行
 
 #### 1️⃣ 克隆项目
-```bash
+```
 git clone https://github.com/your-org/flowplan.git
 cd flowplan
 ```
 
 #### 2️⃣ 初始化数据库
-```bash
+```
 # 创建数据库
 psql -U postgres -c "CREATE DATABASE flowplan;"
 
@@ -155,7 +155,7 @@ psql -U postgres -d flowplan -f database/init.sql
 ```
 
 #### 3️⃣ 启动后端服务
-```bash
+```
 cd spring_backend
 
 # 使用Gradle启动
@@ -167,7 +167,7 @@ docker-compose up -d
 服务将在 **http://localhost:8080** 启动
 
 #### 4️⃣ 启动前端应用
-```bash
+```
 cd flutter_app
 
 # 安装依赖

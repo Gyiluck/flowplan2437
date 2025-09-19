@@ -1,5 +1,4 @@
 # FlowPlan Spring Boot Application Configuration
-
 server:
   port: 8080
   servlet:
@@ -15,7 +14,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/flowplan
     username: flowplan
-    password: flowplan123
+    password: 123456
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 20
