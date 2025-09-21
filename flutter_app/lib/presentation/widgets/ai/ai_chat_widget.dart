@@ -9,11 +9,11 @@ class AiChatWidget extends ConsumerStatefulWidget {
   final Function(String)? onResponseReceived;
 
   const AiChatWidget({
-    Key? key,
+    super.key,
     this.initialMessage,
     this.onMessageSent,
     this.onResponseReceived,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<AiChatWidget> createState() => _AiChatWidgetState();
@@ -83,9 +83,9 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
     try {
       // 模拟AI响应
       await Future.delayed(const Duration(seconds: 2));
-      
+
       final response = await _getAiResponse(message);
-      
+
       setState(() {
         _messages.add(ChatMessage(
           content: response.content,
@@ -102,7 +102,6 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
       if (widget.onResponseReceived != null) {
         widget.onResponseReceived!(response.content);
       }
-
     } catch (e) {
       setState(() {
         _messages.add(ChatMessage(
@@ -122,7 +121,7 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
   Future<AiResponse> _getAiResponse(String message) async {
     // TODO: 调用实际的AI API
     // 这里模拟不同类型的响应
-    
+
     if (message.contains('需求') || message.contains('分析')) {
       return AiResponse(
         content: '基于您的需求描述，我分析如下：\\n\\n'
@@ -265,7 +264,7 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
             ),
           ),
         ),
-        
+
         // 输入区域
         _buildInputArea(),
       ],
@@ -296,24 +295,21 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
             ),
             const SizedBox(width: 12),
           ],
-          
           Expanded(
             child: Column(
-              crossAxisAlignment: message.isUser 
-                  ? CrossAxisAlignment.end 
+              crossAxisAlignment: message.isUser
+                  ? CrossAxisAlignment.end
                   : CrossAxisAlignment.start,
               children: [
                 // 消息内容
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: message.isUser 
-                        ? Colors.blue.shade500 
-                        : Colors.white,
+                    color: message.isUser ? Colors.blue.shade500 : Colors.white,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: Colors.black.withValues(alpha: 0.05),
                         blurRadius: 4,
                         offset: const Offset(0, 2),
                       ),
@@ -323,7 +319,8 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // 消息类型标签
-                      if (!message.isUser && message.messageType != ChatMessageType.text)
+                      if (!message.isUser &&
+                          message.messageType != ChatMessageType.text)
                         Container(
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(
@@ -331,7 +328,8 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: _getMessageTypeColor(message.messageType).withOpacity(0.1),
+                            color: _getMessageTypeColor(message.messageType)
+                                .withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
@@ -340,21 +338,23 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
                               Icon(
                                 _getMessageTypeIcon(message.messageType),
                                 size: 12,
-                                color: _getMessageTypeColor(message.messageType),
+                                color:
+                                    _getMessageTypeColor(message.messageType),
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 _getMessageTypeText(message.messageType),
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: _getMessageTypeColor(message.messageType),
+                                  color:
+                                      _getMessageTypeColor(message.messageType),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      
+
                       // 消息文本
                       Text(
                         message.content,
@@ -364,50 +364,51 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
                           height: 1.4,
                         ),
                       ),
-                      
+
                       // 附件
                       if (message.attachments?.isNotEmpty == true)
-                        ...message.attachments!.map((attachment) => 
-                          _buildAttachment(attachment)
-                        ),
+                        ...message.attachments!
+                            .map((attachment) => _buildAttachment(attachment)),
                     ],
                   ),
                 ),
-                
+
                 // 建议选项
                 if (message.suggestions?.isNotEmpty == true) ...[
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 4,
-                    children: message.suggestions!.map((suggestion) =>
-                      GestureDetector(
-                        onTap: () => _selectSuggestion(suggestion),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.shade50,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: Colors.blue.shade200,
+                    children: message.suggestions!
+                        .map(
+                          (suggestion) => GestureDetector(
+                            onTap: () => _selectSuggestion(suggestion),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.blue.shade50,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: Colors.blue.shade200,
+                                ),
+                              ),
+                              child: Text(
+                                suggestion,
+                                style: TextStyle(
+                                  color: Colors.blue.shade700,
+                                  fontSize: 12,
+                                ),
+                              ),
                             ),
                           ),
-                          child: Text(
-                            suggestion,
-                            style: TextStyle(
-                              color: Colors.blue.shade700,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ).toList(),
+                        )
+                        .toList(),
                   ),
                 ],
-                
+
                 // 时间戳
                 const SizedBox(height: 4),
                 Text(
@@ -420,7 +421,6 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
               ],
             ),
           ),
-          
           if (message.isUser) ...[
             const SizedBox(width: 12),
             // 用户头像
@@ -470,7 +470,7 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),
@@ -484,7 +484,8 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue.shade300),
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(Colors.blue.shade300),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -572,7 +573,7 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, -2),
           ),
@@ -629,9 +630,9 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
               ),
             ],
           ),
-          
+
           const SizedBox(width: 8),
-          
+
           // 输入框
           Expanded(
             child: TextField(
@@ -654,9 +655,9 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
               onSubmitted: (_) => _sendMessage(),
             ),
           ),
-          
+
           const SizedBox(width: 8),
-          
+
           // 发送按钮
           GestureDetector(
             onTap: _sendMessage,
@@ -757,7 +758,7 @@ class _AiChatWidgetState extends ConsumerState<AiChatWidget> {
   String _formatTime(DateTime time) {
     final now = DateTime.now();
     final difference = now.difference(time);
-    
+
     if (difference.inMinutes < 1) {
       return '刚刚';
     } else if (difference.inHours < 1) {

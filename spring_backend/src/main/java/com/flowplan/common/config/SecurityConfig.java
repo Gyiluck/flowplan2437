@@ -78,20 +78,20 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOriginPatterns(Arrays.asList(
-                \"http://localhost:*\",
-                \"http://127.0.0.1:*\",
-                \"https://localhost:*\",
-                \"https://127.0.0.1:*\"
+                "http://localhost:*",
+                "http://127.0.0.1:*",
+                "https://localhost:*",
+                "https://127.0.0.1:*"
         ));
         configuration.setAllowedMethods(Arrays.asList(
-                \"GET\", \"POST\", \"PUT\", \"DELETE\", \"OPTIONS\", \"HEAD\", \"PATCH\"
+                "GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"
         ));
-        configuration.setAllowedHeaders(Arrays.asList(\"*\"));
+        configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
         
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration(\"/**\", configuration);
+        source.registerCorsConfiguration("/**", configuration);
         return source;
     }
     
@@ -118,19 +118,19 @@ public class SecurityConfig {
                 // 配置请求授权
                 .authorizeHttpRequests(authz -> authz
                         // 公开接口
-                        .requestMatchers(\"/api/auth/**\").permitAll()
-                        .requestMatchers(\"/api/public/**\").permitAll()
-                        .requestMatchers(\"/actuator/**\").permitAll()
-                        .requestMatchers(\"/\").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers("/actuator/**").permitAll()
+                        .requestMatchers("/").permitAll()
                         
                         // 静态资源
-                        .requestMatchers(\"/static/**\", \"/css/**\", \"/js/**\", \"/images/**\").permitAll()
+                        .requestMatchers("/static/**", "/css/**", "/js/**", "/images/**").permitAll()
                         
                         // OPTIONS请求
-                        .requestMatchers(HttpMethod.OPTIONS, \"/**\").permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         
                         // 管理员接口
-                        .requestMatchers(\"/api/admin/**\").hasRole(\"ADMIN\")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         
                         // 其他接口需要认证
                         .anyRequest().authenticated()

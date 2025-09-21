@@ -6,9 +6,7 @@ import '../../../domain/entities/project.dart';
 import '../../widgets/platform/adaptive_card.dart';
 import '../../../core/platform/platform_detector.dart';
 
-/**
- * 项目列表页面
- */
+/// 项目列表页面
 class ProjectListPage extends ConsumerStatefulWidget {
   const ProjectListPage({super.key});
 
@@ -259,9 +257,9 @@ class _ProjectListPageState extends ConsumerState<ProjectListPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         status.description,
@@ -278,7 +276,7 @@ class _ProjectListPageState extends ConsumerState<ProjectListPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -322,7 +320,7 @@ class _ProjectListPageState extends ConsumerState<ProjectListPage> {
     } else if (difference == 1) {
       return '明天';
     } else if (difference > 0) {
-      return '${difference}天后';
+      return '$difference天后';
     } else {
       return '已过期${difference.abs()}天';
     }

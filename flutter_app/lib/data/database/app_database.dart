@@ -1,10 +1,6 @@
 import 'package:drift/drift.dart';
 import 'database_adapter.dart';
 
-import '../models/user_model.dart';
-import '../models/project_model.dart';
-import '../models/todo_model.dart';
-
 part 'app_database.g.dart';
 
 @DataClassName('User')
@@ -113,6 +109,7 @@ class AppDatabase extends _$AppDatabase {
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
+    // 在所有平台上都使用文件数据库
     return DatabaseAdapterFactory.createConnection();
   });
 }

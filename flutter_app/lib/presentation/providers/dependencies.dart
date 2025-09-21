@@ -6,8 +6,6 @@ import '../../data/datasources/local/auth_local_data_source.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/auth_usecases.dart';
-import '../../domain/entities/user.dart';
-import '../../data/models/user_model.dart';
 
 /**
  * 全局依赖注入配置
@@ -18,47 +16,67 @@ import '../../data/models/user_model.dart';
 /// Dio实例
 final dioProvider = Provider<Dio>((ref) {
   final dio = Dio();
-  
+
   // 基础配置
-  dio.options.baseUrl = 'http://localhost:8080/api';
+  // 注意：后端运行在8080端口，前端开发服务器通常运行在不同端口
+  dio.options.baseUrl = 'http://localhost:8080/api'; // 后端API地址
   dio.options.connectTimeout = const Duration(seconds: 30);
   dio.options.receiveTimeout = const Duration(seconds: 30);
   dio.options.sendTimeout = const Duration(seconds: 30);
-  
+
+  // 响应数据适配器
+  dio.options.responseType = ResponseType.json;
+
   // 请求拦截器
   dio.interceptors.add(InterceptorsWrapper(
-    onRequest: (options, handler) {
+    onRequest: (options, handler) async {
       // 添加通用请求头
       options.headers['Content-Type'] = 'application/json';
       options.headers['Accept'] = 'application/json';
-      
+
       // 从存储中获取token并添加到请求头
-      // TODO: 实现token获取逻辑
-      // final token = ref.read(authLocalDataSourceProvider).getToken();
-      // if (token != null) {
-      //   options.headers['Authorization'] = 'Bearer $token';
-      // }
-      
+      try {
+        final token = await ref.read(authLocalDataSourceProvider).getToken();
+        if (token != null) {
+          options.headers['Authorization'] = 'Bearer $token';
+        }
+      } catch (e) {
+        // 静默处理token获取错误
+        // 获取token失败: $e
+      }
+
+      // 发送请求: ${options.method} ${options.uri}
       handler.next(options);
     },
     onResponse: (response, handler) {
       // 响应拦截处理
+      // 收到响应: ${response.statusCode} ${response.requestOptions.uri}
       handler.next(response);
     },
     onError: (error, handler) {
       // 错误拦截处理
+      // 请求错误: ${error.message} ${error.response?.statusCode}
+
       if (error.response?.statusCode == 401) {
-        // Token过期，跳转到登录页
-        // TODO: 实现自动跳转登录逻辑
+        // Token过期，清除本地认证数据
+        ref.read(authLocalDataSourceProvider).clearAuthData();
       }
       handler.next(error);
     },
   ));
-  
+
   return dio;
 });
 
 // ============ 数据源依赖 ============
+
+/// 认证本地数据源
+final authLocalDataSourceProvider = Provider<AuthLocalDataSource>((ref) {
+  final dataSource = AuthLocalDataSource();
+  // 确保数据源初始化
+  dataSource.initialize();
+  return dataSource;
+});
 
 /// 认证API服务
 final authApiServiceProvider = Provider<AuthApiService>((ref) {
@@ -70,11 +88,6 @@ final authApiServiceProvider = Provider<AuthApiService>((ref) {
 final projectApiServiceProvider = Provider<ProjectApiService>((ref) {
   final dio = ref.read(dioProvider);
   return ProjectApiService(dio);
-});
-
-/// 认证本地数据源
-final authLocalDataSourceProvider = Provider<AuthLocalDataSource>((ref) {
-  return AuthLocalDataSource();
 });
 
 // ============ 仓储层依赖 ============
@@ -127,7 +140,7 @@ class AppConfig {
   final String appName;
   final String version;
   final Environment environment;
-  
+
   const AppConfig({
     required this.apiBaseUrl,
     required this.appName,
@@ -153,24 +166,24 @@ final loggerProvider = Provider<Logger>((ref) {
 /// 简单日志类
 class Logger {
   void debug(String message) {
-    print('[DEBUG] $message');
+    // [DEBUG] $message
   }
-  
+
   void info(String message) {
-    print('[INFO] $message');
+    // [INFO] $message
   }
-  
+
   void warning(String message) {
-    print('[WARNING] $message');
+    // [WARNING] $message
   }
-  
+
   void error(String message, [Object? error, StackTrace? stackTrace]) {
-    print('[ERROR] $message');
+    // [ERROR] $message
     if (error != null) {
-      print('Error: $error');
+      // Error: $error
     }
     if (stackTrace != null) {
-      print('StackTrace: $stackTrace');
+      // StackTrace: $stackTrace
     }
   }
 }

@@ -76,8 +76,9 @@ class ProjectApiService {
 
       if (status != null) queryParams['status'] = status.code;
       if (creatorId != null) queryParams['creatorId'] = creatorId;
-      if (keyword != null && keyword.isNotEmpty)
+      if (keyword != null && keyword.isNotEmpty) {
         queryParams['keyword'] = keyword;
+      }
 
       final response =
           await _dio.get('/projects', queryParameters: queryParams);

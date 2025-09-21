@@ -24,16 +24,16 @@ public class Note extends BaseEntity {
     private Long id;
     
     /**
-     * 关联项目ID
+     * 关联项目ID(可选)
      */
-    @Column(name = "project_id", nullable = false)
+    @Column(name = "project_id")
     private Long projectId;
     
     /**
      * 关联项目
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "project_id", insertable = false, updatable = false)
+    @JoinColumn(name = "project_id")
     private Project project;
     
     /**
@@ -46,7 +46,7 @@ public class Note extends BaseEntity {
      * 关联待办任务
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "todo_id", insertable = false, updatable = false)
+    @JoinColumn(name = "todo_id")
     private Todo todo;
     
     /**
@@ -76,14 +76,14 @@ public class Note extends BaseEntity {
     /**
      * 作者ID
      */
-    @Column(name = "author_id", nullable = false)
+    @Column(name = "author_id")
     private Long authorId;
     
     /**
      * 作者
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "author_id", insertable = false, updatable = false)
+    @JoinColumn(name = "author_id")
     private SysUser author;
     
     /**

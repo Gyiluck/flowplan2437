@@ -57,14 +57,14 @@ public class Project extends BaseEntity {
     /**
      * 创建人ID
      */
-    @Column(name = "creator_id", nullable = false)
+    @Column(name = "creator_id")
     private Long creatorId;
     
     /**
      * 创建人
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "creator_id", insertable = false, updatable = false)
+    @JoinColumn(name = "creator_id")
     private SysUser creator;
     
     /**

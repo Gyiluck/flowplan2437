@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../data/models/project_model.dart';
-import '../../../data/models/todo_model.dart' hide Priority;
+import '../../../data/models/project_model.dart' hide Priority;
+import '../../../data/models/todo_model.dart';
 
 /// 项目看板组件
 class ProjectBoardWidget extends ConsumerWidget {
@@ -10,11 +10,11 @@ class ProjectBoardWidget extends ConsumerWidget {
   final Function(TodoModel, TodoStatus)? onStatusChanged;
 
   const ProjectBoardWidget({
-    Key? key,
+    super.key,
     required this.projectModel,
     required this.todos,
     this.onStatusChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,16 +22,17 @@ class ProjectBoardWidget extends ConsumerWidget {
       children: [
         // 项目信息
         _buildProjectHeader(context),
-        
+
         const SizedBox(height: 16),
-        
+
         // 看板列
         Expanded(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: TodoStatus.values.map((status) {
-                final statusTodos = todos.where((t) => t.status == status).toList();
+                final statusTodos =
+                    todos.where((t) => t.status == status).toList();
                 return _buildStatusColumn(context, status, statusTodos);
               }).toList(),
             ),
@@ -76,7 +77,8 @@ class ProjectBoardWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusColumn(BuildContext context, TodoStatus status, List<TodoModel> statusTodos) {
+  Widget _buildStatusColumn(
+      BuildContext context, TodoStatus status, List<TodoModel> statusTodos) {
     return Container(
       width: 280,
       margin: const EdgeInsets.only(right: 16),
@@ -86,8 +88,9 @@ class ProjectBoardWidget extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: _getStatusColor(status).withOpacity(0.1),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+              color: _getStatusColor(status).withValues(alpha: 0.1),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(8)),
             ),
             child: Row(
               children: [
@@ -97,13 +100,14 @@ class ProjectBoardWidget extends ConsumerWidget {
               ],
             ),
           ),
-          
+
           // 任务列表
           Expanded(
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.grey.shade50,
-                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
+                borderRadius:
+                    const BorderRadius.vertical(bottom: Radius.circular(8)),
               ),
               child: statusTodos.isEmpty
                   ? _buildEmptyState()
@@ -180,15 +184,17 @@ class ProjectBoardWidget extends ConsumerWidget {
                     backgroundColor: Colors.blue.shade100,
                     child: Text(
                       todo.assigneeName!.substring(0, 1),
-                      style: TextStyle(fontSize: 10, color: Colors.blue.shade700),
+                      style:
+                          TextStyle(fontSize: 10, color: Colors.blue.shade700),
                     ),
                   ),
                   const SizedBox(width: 8),
                 ],
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: _getTypeColor(todo.todoType).withOpacity(0.1),
+                    color: _getTypeColor(todo.todoType).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -249,8 +255,6 @@ class ProjectBoardWidget extends ConsumerWidget {
         return Colors.orange;
       case Priority.high:
         return Colors.red;
-      default:
-        return Colors.grey;
     }
   }
 

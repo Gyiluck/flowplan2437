@@ -8,7 +8,7 @@ import '../../../core/sync/data_sync_service.dart';
 
 /// 离线模式状态显示Widget
 class OfflineModeWidget extends ConsumerWidget {
-  const OfflineModeWidget({Key? key}) : super(key: key);
+  const OfflineModeWidget({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,8 +111,6 @@ class OfflineModeWidget extends ConsumerWidget {
           return '离线模式';
         case OfflineModeStatus.syncing:
           return '同步中...';
-        default:
-          return '未知';
       }
     }
     return '加载中...';
@@ -130,8 +128,6 @@ class OfflineModeWidget extends ConsumerWidget {
           return '同步完成';
         case SyncStatus.failed:
           return '同步失败';
-        default:
-          return '未知';
       }
     }
     return '加载中...';

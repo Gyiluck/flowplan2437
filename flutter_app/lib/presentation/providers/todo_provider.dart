@@ -1,11 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/entities/todo.dart';
 import '../../../domain/entities/project.dart' show Priority;
-import 'dependencies.dart';
 
-/**
- * 待办任务状态
- */
+/// 待办任务状态
 abstract class TodoState {}
 
 class TodoInitial extends TodoState {}
@@ -27,18 +24,14 @@ class TodoError extends TodoState {
   TodoError(this.message);
 }
 
-/**
- * 待办任务状态通知器
- */
+/// 待办任务状态通知器
 class TodoStateNotifier extends StateNotifier<TodoState> {
-  final Ref _ref;
-
-  TodoStateNotifier(this._ref) : super(TodoInitial());
+  TodoStateNotifier() : super(TodoInitial());
 
   /// 获取待办任务列表
   Future<void> loadTodos({int? projectId}) async {
     state = TodoLoading();
-    
+
     try {
       // 模拟数据
       final mockTodos = [
@@ -114,12 +107,12 @@ class TodoStateNotifier extends StateNotifier<TodoState> {
           isNearDeadline: true,
         ),
       ];
-      
+
       // 根据项目ID过滤
-      final filteredTodos = projectId != null 
+      final filteredTodos = projectId != null
           ? mockTodos.where((todo) => todo.projectId == projectId).toList()
           : mockTodos;
-      
+
       state = TodosLoaded(filteredTodos);
     } catch (e) {
       state = TodoError(e.toString());
@@ -129,7 +122,7 @@ class TodoStateNotifier extends StateNotifier<TodoState> {
   /// 获取待办任务详情
   Future<void> loadTodo(int todoId) async {
     state = TodoLoading();
-    
+
     try {
       final mockTodo = Todo(
         id: todoId,
@@ -149,7 +142,7 @@ class TodoStateNotifier extends StateNotifier<TodoState> {
         updateTime: DateTime.now().subtract(const Duration(minutes: 30)),
         isNearDeadline: true,
       );
-      
+
       state = TodoLoaded(mockTodo);
     } catch (e) {
       state = TodoError(e.toString());
@@ -162,7 +155,7 @@ class TodoStateNotifier extends StateNotifier<TodoState> {
       // TODO: 实现状态更新
       // final todoRepository = _ref.read(todoRepositoryProvider);
       // await todoRepository.updateTodoStatus(todoId, newStatus);
-      
+
       // 重新加载待办任务列表
       await loadTodos();
     } catch (e) {
@@ -176,7 +169,7 @@ class TodoStateNotifier extends StateNotifier<TodoState> {
       // TODO: 实现待办任务创建
       // final todoRepository = _ref.read(todoRepositoryProvider);
       // await todoRepository.createTodo(request);
-      
+
       // 重新加载待办任务列表
       await loadTodos();
     } catch (e) {
@@ -190,7 +183,7 @@ class TodoStateNotifier extends StateNotifier<TodoState> {
       // TODO: 实现待办任务更新
       // final todoRepository = _ref.read(todoRepositoryProvider);
       // await todoRepository.updateTodo(todoId, request);
-      
+
       // 重新加载待办任务
       await loadTodo(todoId);
     } catch (e) {
@@ -204,7 +197,7 @@ class TodoStateNotifier extends StateNotifier<TodoState> {
       // TODO: 实现待办任务删除
       // final todoRepository = _ref.read(todoRepositoryProvider);
       // await todoRepository.deleteTodo(todoId);
-      
+
       // 重新加载待办任务列表
       await loadTodos();
     } catch (e) {
@@ -213,16 +206,13 @@ class TodoStateNotifier extends StateNotifier<TodoState> {
   }
 }
 
-/**
- * 待办任务状态Provider
- */
-final todoStateProvider = StateNotifierProvider<TodoStateNotifier, TodoState>((ref) {
-  return TodoStateNotifier(ref);
+/// 待办任务状态Provider
+final todoStateProvider =
+    StateNotifierProvider<TodoStateNotifier, TodoState>((ref) {
+  return TodoStateNotifier();
 });
 
-/**
- * 待办任务列表Provider
- */
+/// 待办任务列表Provider
 final todosProvider = Provider<List<Todo>>((ref) {
   final todoState = ref.watch(todoStateProvider);
   if (todoState is TodosLoaded) {
@@ -231,9 +221,7 @@ final todosProvider = Provider<List<Todo>>((ref) {
   return [];
 });
 
-/**
- * 当前待办任务Provider
- */
+/// 当前待办任务Provider
 final currentTodoProvider = Provider<Todo?>((ref) {
   final todoState = ref.watch(todoStateProvider);
   if (todoState is TodoLoaded) {
@@ -242,23 +230,20 @@ final currentTodoProvider = Provider<Todo?>((ref) {
   return null;
 });
 
-/**
- * 按状态分组的待办任务Provider
- */
+/// 按状态分组的待办任务Provider
 final todosByStatusProvider = Provider<Map<TodoStatus, List<Todo>>>((ref) {
   final todos = ref.watch(todosProvider);
   final groupedTodos = <TodoStatus, List<Todo>>{};
-  
+
   for (final status in TodoStatus.values) {
-    groupedTodos[status] = todos.where((todo) => todo.status == status).toList();
+    groupedTodos[status] =
+        todos.where((todo) => todo.status == status).toList();
   }
-  
+
   return groupedTodos;
 });
 
-/**
- * 创建待办任务请求
- */
+/// 创建待办任务请求
 class CreateTodoRequest {
   final String title;
   final String description;
@@ -277,9 +262,7 @@ class CreateTodoRequest {
   });
 }
 
-/**
- * 更新待办任务请求
- */
+/// 更新待办任务请求
 class UpdateTodoRequest {
   final String? title;
   final String? description;

@@ -47,7 +47,7 @@ public class SysOrg extends BaseEntity {
      * 父组织
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parent_id", insertable = false, updatable = false)
+    @JoinColumn(name = "parent_id")
     private SysOrg parent;
     
     /**

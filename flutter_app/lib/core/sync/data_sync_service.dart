@@ -6,9 +6,6 @@ import 'package:drift/drift.dart';
 import '../../data/database/app_database.dart';
 import '../../data/datasources/remote/project_api_service.dart';
 import '../../data/datasources/remote/auth_api_service.dart';
-import '../../data/models/project_model.dart';
-import '../../data/models/todo_model.dart';
-import '../../data/models/user_model.dart';
 import '../connectivity/connectivity_service.dart';
 
 /// 数据同步状态枚举

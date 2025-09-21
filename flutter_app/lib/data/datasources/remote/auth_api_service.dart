@@ -11,6 +11,7 @@ class AuthApiService {
   /// 用户登录
   Future<ApiResponse<LoginResponse>> login(LoginRequest request) async {
     try {
+      // 确保发送的是JSON对象而不是LoginRequest对象
       final response = await _dio.post('/auth/login', data: request.toJson());
       return ApiResponse.fromJson(
         response.data,
@@ -75,7 +76,14 @@ class AuthApiService {
     if (error is DioException) {
       if (error.response != null) {
         final statusCode = error.response!.statusCode ?? 0;
-        final message = error.response!.data['message'] ?? '请求失败';
+        // 从响应体中提取错误消息
+        String message = '请求失败';
+        if (error.response!.data is Map<String, dynamic>) {
+          final data = error.response!.data as Map<String, dynamic>;
+          message = data['message'] ?? data['error'] ?? message;
+        } else if (error.response!.data is String) {
+          message = error.response!.data.toString();
+        }
         return NetworkException(
           message: message,
           statusCode: statusCode,

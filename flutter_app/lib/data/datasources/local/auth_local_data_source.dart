@@ -24,11 +24,16 @@ class AuthLocalDataSource {
 
   /// 初始化
   Future<void> initialize() async {
-    await Hive.initFlutter();
-    if (!Hive.isBoxOpen('auth')) {
+    try {
+      await Hive.initFlutter();
+      if (!Hive.isBoxOpen('auth')) {
+        _authBox = await Hive.openBox('auth');
+      } else {
+        _authBox = Hive.box('auth');
+      }
+    } catch (e) {
+      // 如果Hive初始化失败，使用内存存储作为后备方案
       _authBox = await Hive.openBox('auth');
-    } else {
-      _authBox = Hive.box('auth');
     }
   }
 

@@ -11,11 +11,11 @@ class ExcelUploadWidget extends ConsumerStatefulWidget {
   final Function(String)? onUploadError;
 
   const ExcelUploadWidget({
-    Key? key,
+    super.key,
     required this.project,
     this.onUploadSuccess,
     this.onUploadError,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<ExcelUploadWidget> createState() => _ExcelUploadWidgetState();
@@ -47,7 +47,7 @@ class _ExcelUploadWidgetState extends ConsumerState<ExcelUploadWidget> {
 
       if (result != null) {
         PlatformFile file = result.files.first;
-        
+
         // 文件大小检查 (限制20MB)
         if (file.size > 20 * 1024 * 1024) {
           setState(() {
@@ -123,7 +123,6 @@ class _ExcelUploadWidgetState extends ConsumerState<ExcelUploadWidget> {
 
       // 重置状态
       _resetUploadState();
-
     } catch (e) {
       setState(() {
         _isUploading = false;
@@ -208,30 +207,36 @@ class _ExcelUploadWidgetState extends ConsumerState<ExcelUploadWidget> {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: _selectedFile != null ? Colors.green : Colors.grey.shade300,
+                    color: _selectedFile != null
+                        ? Colors.green
+                        : Colors.grey.shade300,
                     width: 2,
                   ),
                   borderRadius: BorderRadius.circular(12),
-                  color: _selectedFile != null 
-                      ? Colors.green.shade50 
+                  color: _selectedFile != null
+                      ? Colors.green.shade50
                       : Colors.grey.shade50,
                 ),
                 child: Column(
                   children: [
                     Icon(
-                      _selectedFile != null ? Icons.check_circle : Icons.cloud_upload,
+                      _selectedFile != null
+                          ? Icons.check_circle
+                          : Icons.cloud_upload,
                       size: 48,
                       color: _selectedFile != null ? Colors.green : Colors.grey,
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      _selectedFile != null 
-                          ? _selectedFile!.name 
+                      _selectedFile != null
+                          ? _selectedFile!.name
                           : '点击选择Excel文件',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: _selectedFile != null ? Colors.green : Colors.grey.shade600,
+                        color: _selectedFile != null
+                            ? Colors.green
+                            : Colors.grey.shade600,
                       ),
                     ),
                     if (_selectedFile != null) ...[
@@ -355,7 +360,8 @@ class _ExcelUploadWidgetState extends ConsumerState<ExcelUploadWidget> {
                               SizedBox(
                                 width: 16,
                                 height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
                               ),
                               SizedBox(width: 8),
                               Text('上传中...'),

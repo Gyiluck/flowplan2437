@@ -13,14 +13,14 @@ class TodoCardWidget extends ConsumerStatefulWidget {
   final bool isSelected;
 
   const TodoCardWidget({
-    Key? key,
+    super.key,
     required this.todo,
     this.onTap,
     this.onStatusChanged,
     this.onEdit,
     this.onDelete,
     this.isSelected = false,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<TodoCardWidget> createState() => _TodoCardWidgetState();
@@ -45,9 +45,9 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
             children: [
               // 任务头部信息
               _buildTaskHeader(),
-              
+
               const SizedBox(height: 8),
-              
+
               // 任务描述
               if (widget.todo.description?.isNotEmpty == true) ...[
                 Text(
@@ -66,10 +66,10 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
                   ),
                 const SizedBox(height: 8),
               ],
-              
+
               // 任务元信息
               _buildTaskMetadata(),
-              
+
               // 展开的详细信息
               if (_isExpanded) ...[
                 const Divider(height: 20),
@@ -89,7 +89,7 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
         // 状态指示器
         _buildStatusIndicator(),
         const SizedBox(width: 12),
-        
+
         // 任务标题
         Expanded(
           child: Column(
@@ -112,7 +112,8 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
                 margin: const EdgeInsets.only(top: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: _getTypeColor(widget.todo.todoType).withOpacity(0.1),
+                  color: _getTypeColor(widget.todo.todoType)
+                      .withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -127,12 +128,12 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
             ],
           ),
         ),
-        
+
         // 优先级标签
         _buildPriorityChip(widget.todo.priority),
-        
+
         const SizedBox(width: 8),
-        
+
         // 操作菜单
         PopupMenuButton<String>(
           onSelected: _handleMenuAction,
@@ -185,7 +186,7 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
           color: _getStatusColor(widget.todo.status),
           shape: BoxShape.circle,
           border: Border.all(
-            color: _getStatusColor(widget.todo.status).withOpacity(0.3),
+            color: _getStatusColor(widget.todo.status).withValues(alpha: 0.3),
             width: 2,
           ),
         ),
@@ -217,7 +218,7 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
           ),
           const SizedBox(width: 16),
         ],
-        
+
         // 截止日期
         if (widget.todo.dueDate != null) ...[
           Icon(
@@ -237,7 +238,7 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
           const Spacer(),
         ] else
           const Spacer(),
-        
+
         // 状态标签
         _buildStatusChip(widget.todo.status),
       ],
@@ -251,8 +252,7 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
       children: [
         // 详细信息行
         if (widget.todo.estimatedHours != null ||
-            widget.todo.actualHours != null ||
-            widget.todo.createTime != null) ...[
+            widget.todo.actualHours != null) ...[
           const Text(
             '详细信息',
             style: TextStyle(
@@ -261,7 +261,7 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
             ),
           ),
           const SizedBox(height: 8),
-          
+
           // 工时信息
           if (widget.todo.estimatedHours != null ||
               widget.todo.actualHours != null)
@@ -286,9 +286,9 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
                 ],
               ],
             ),
-          
+
           const SizedBox(height: 4),
-          
+
           // 创建时间
           Row(
             children: [
@@ -301,9 +301,9 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
             ],
           ),
         ],
-        
+
         const SizedBox(height: 12),
-        
+
         // 快速操作按钮
         Row(
           children: [
@@ -355,7 +355,7 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
       label: Text(label),
       style: OutlinedButton.styleFrom(
         foregroundColor: color,
-        side: BorderSide(color: color.withOpacity(0.5)),
+        side: BorderSide(color: color.withValues(alpha: 0.5)),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         minimumSize: const Size(0, 32),
       ),
@@ -366,13 +366,13 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
   Widget _buildPriorityChip(Priority priority) {
     Color color = _getPriorityColor(priority);
     String text = _getPriorityText(priority);
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         text,
@@ -389,11 +389,11 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
   Widget _buildStatusChip(TodoStatus status) {
     Color color = _getStatusColor(status);
     String text = _getStatusText(status);
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
@@ -425,30 +425,29 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
               ),
             ),
             const SizedBox(height: 16),
-            
             ...TodoStatus.values.map((status) => ListTile(
-              leading: Container(
-                width: 16,
-                height: 16,
-                decoration: BoxDecoration(
-                  color: _getStatusColor(status),
-                  shape: BoxShape.circle,
-                ),
-                child: status == TodoStatus.done
-                    ? const Icon(
-                        Icons.check,
-                        size: 12,
-                        color: Colors.white,
-                      )
-                    : null,
-              ),
-              title: Text(_getStatusText(status)),
-              selected: status == widget.todo.status,
-              onTap: () {
-                Navigator.pop(context);
-                _updateStatus(status);
-              },
-            )),
+                  leading: Container(
+                    width: 16,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(status),
+                      shape: BoxShape.circle,
+                    ),
+                    child: status == TodoStatus.done
+                        ? const Icon(
+                            Icons.check,
+                            size: 12,
+                            color: Colors.white,
+                          )
+                        : null,
+                  ),
+                  title: Text(_getStatusText(status)),
+                  selected: status == widget.todo.status,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _updateStatus(status);
+                  },
+                )),
           ],
         ),
       ),
@@ -608,17 +607,17 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
   bool _isOverdue() {
     if (widget.todo.dueDate == null) return false;
     return widget.todo.dueDate!.isBefore(DateTime.now()) &&
-           widget.todo.status != TodoStatus.done;
+        widget.todo.status != TodoStatus.done;
   }
 
   /// 格式化截止日期
   String _formatDeadline() {
     if (widget.todo.dueDate == null) return '';
-    
+
     final now = DateTime.now();
     final deadline = widget.todo.dueDate!;
     final difference = deadline.difference(now).inDays;
-    
+
     if (difference < 0) {
       return '已逾期${-difference}天';
     } else if (difference == 0) {
@@ -626,7 +625,7 @@ class _TodoCardWidgetState extends ConsumerState<TodoCardWidget> {
     } else if (difference == 1) {
       return '明天截止';
     } else if (difference <= 7) {
-      return '${difference}天后截止';
+      return '$difference天后截止';
     } else {
       return '${deadline.month}/${deadline.day}';
     }

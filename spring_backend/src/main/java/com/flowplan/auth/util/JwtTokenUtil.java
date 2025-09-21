@@ -2,6 +2,7 @@ package com.flowplan.auth.util;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.SignatureException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -76,25 +77,25 @@ public class JwtTokenUtil {
     private Claims getAllClaimsFromToken(String token) {
         try {
             SecretKey key = Keys.hmacShaKeyFor(secret.getBytes());
-            return Jwts.parserBuilder()
-                    .setSigningKey(key)
+            return Jwts.parser()
+                    .verifyWith(key)
                     .build()
-                    .parseClaimsJws(token)
-                    .getBody();
+                    .parseSignedClaims(token)
+                    .getPayload();
         } catch (ExpiredJwtException e) {
-            log.warn(\"JWT Token已过期: {}\", e.getMessage());
+            log.warn("JWT Token已过期: {}", e.getMessage());
             throw e;
         } catch (UnsupportedJwtException e) {
-            log.error(\"不支持的JWT Token: {}\", e.getMessage());
+            log.error("不支持的JWT Token: {}", e.getMessage());
             throw e;
         } catch (MalformedJwtException e) {
-            log.error(\"JWT Token格式错误: {}\", e.getMessage());
+            log.error("JWT Token格式错误: {}", e.getMessage());
             throw e;
-        } catch (SecurityException e) {
-            log.error(\"JWT Token签名验证失败: {}\", e.getMessage());
+        } catch (SignatureException e) {
+            log.error("JWT Token签名验证失败: {}", e.getMessage());
             throw e;
         } catch (IllegalArgumentException e) {
-            log.error(\"JWT Token参数为空: {}\", e.getMessage());
+            log.error("JWT Token参数为空: {}", e.getMessage());
             throw e;
         }
     }
@@ -119,7 +120,7 @@ public class JwtTokenUtil {
             final String username = getUsernameFromToken(token);
             return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
         } catch (Exception e) {
-            log.error(\"Token验证失败: {}\", e.getMessage());
+            log.error("Token验证失败: {}", e.getMessage());
             return false;
         }
     }
@@ -130,10 +131,10 @@ public class JwtTokenUtil {
     public Boolean validateRefreshToken(String token) {
         try {
             Claims claims = getAllClaimsFromToken(token);
-            String type = (String) claims.get(\"type\");
-            return \"refresh\".equals(type) && !isTokenExpired(token);
+            String type = (String) claims.get("type");
+            return "refresh".equals(type) && !isTokenExpired(token);
         } catch (Exception e) {
-            log.error(\"刷新Token验证失败: {}\", e.getMessage());
+            log.error("刷新Token验证失败: {}", e.getMessage());
             return false;
         }
     }
@@ -148,11 +149,11 @@ public class JwtTokenUtil {
         SecretKey key = Keys.hmacShaKeyFor(secret.getBytes());
         
         return Jwts.builder()
-                .setClaims(claims)
-                .setSubject(subject)
-                .setIssuedAt(now)
-                .setExpiration(expiryDate)
-                .signWith(key, SignatureAlgorithm.HS512)
+                .claims(claims)
+                .subject(subject)
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(key, Jwts.SIG.HS512)
                 .compact();
     }
     
@@ -161,7 +162,7 @@ public class JwtTokenUtil {
      */
     public Long getUserIdFromToken(String token) {
         Claims claims = getAllClaimsFromToken(token);
-        return claims.get(\"userId\", Long.class);
+        return claims.get("userId", Long.class);
     }
     
     /**
@@ -169,7 +170,7 @@ public class JwtTokenUtil {
      */
     public String generateTokenWithUserId(String username, Long userId) {
         Map<String, Object> claims = new HashMap<>();
-        claims.put(\"userId\", userId);
+        claims.put("userId", userId);
         return createToken(claims, username, expiration);
     }
     

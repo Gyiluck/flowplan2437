@@ -30,13 +30,13 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
                         HttpServletResponse response,
                         AuthenticationException authException) throws IOException, ServletException {
         
-        log.error(\"认证失败: {} - {}\", request.getRequestURI(), authException.getMessage());
+        log.error("认证失败: {} - {}", request.getRequestURI(), authException.getMessage());
         
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         
-        ApiResponse<Object> apiResponse = ApiResponse.error(401, \"认证失败，请重新登录\");
+        ApiResponse<Object> apiResponse = ApiResponse.error(401, "认证失败，请重新登录");
         
         String jsonResponse = objectMapper.writeValueAsString(apiResponse);
         response.getWriter().write(jsonResponse);

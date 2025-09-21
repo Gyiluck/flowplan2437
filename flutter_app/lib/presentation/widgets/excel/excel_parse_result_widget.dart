@@ -8,13 +8,14 @@ class ExcelParseResultWidget extends ConsumerStatefulWidget {
   final Function(Map<String, dynamic>)? onGenerateTasks;
 
   const ExcelParseResultWidget({
-    Key? key,
+    super.key,
     required this.excelPlanId,
     this.onGenerateTasks,
-  }) : super(key: key);
+  });
 
   @override
-  ConsumerState<ExcelParseResultWidget> createState() => _ExcelParseResultWidgetState();
+  ConsumerState<ExcelParseResultWidget> createState() =>
+      _ExcelParseResultWidgetState();
 }
 
 class _ExcelParseResultWidgetState extends ConsumerState<ExcelParseResultWidget>
@@ -49,7 +50,7 @@ class _ExcelParseResultWidgetState extends ConsumerState<ExcelParseResultWidget>
       // TODO: 调用实际的API获取解析结果
       // final excelProvider = ref.read(excelProviderProvider.notifier);
       // final result = await excelProvider.getParseResult(widget.excelPlanId);
-      
+
       // 模拟数据
       await Future.delayed(const Duration(seconds: 1));
       setState(() {
@@ -75,7 +76,7 @@ class _ExcelParseResultWidgetState extends ConsumerState<ExcelParseResultWidget>
     try {
       // TODO: 调用AI生成任务API
       await Future.delayed(const Duration(seconds: 2));
-      
+
       if (widget.onGenerateTasks != null) {
         widget.onGenerateTasks!(_parseResult!.toJson());
       }
@@ -204,7 +205,7 @@ class _ExcelParseResultWidgetState extends ConsumerState<ExcelParseResultWidget>
       children: [
         // 解析概要
         _buildParseSummary(),
-        
+
         // Tab导航
         TabBar(
           controller: _tabController,
@@ -214,7 +215,7 @@ class _ExcelParseResultWidgetState extends ConsumerState<ExcelParseResultWidget>
             Tab(text: '统计分析'),
           ],
         ),
-        
+
         // Tab内容
         SizedBox(
           height: 400,
@@ -263,12 +264,13 @@ class _ExcelParseResultWidgetState extends ConsumerState<ExcelParseResultWidget>
   }
 
   /// 构建概要卡片
-  Widget _buildSummaryCard(String title, String value, IconData icon, Color color) {
+  Widget _buildSummaryCard(
+      String title, String value, IconData icon, Color color) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
@@ -410,24 +412,29 @@ class _ExcelParseResultWidgetState extends ConsumerState<ExcelParseResultWidget>
             style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16),
           ),
           const SizedBox(height: 16),
-          
+
           // 数据质量指标
-          _buildStatItem('数据完整性', '${((_parseResult!.validRows / _parseResult!.totalRows) * 100).toStringAsFixed(1)}%'),
-          _buildStatItem('空值行数', '${_parseResult!.totalRows - _parseResult!.validRows}'),
+          _buildStatItem('数据完整性',
+              '${((_parseResult!.validRows / _parseResult!.totalRows) * 100).toStringAsFixed(1)}%'),
+          _buildStatItem(
+              '空值行数', '${_parseResult!.totalRows - _parseResult!.validRows}'),
           _buildStatItem('重复数据', '0'),
-          
+
           const SizedBox(height: 24),
           const Text(
             '需求分析',
             style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16),
           ),
           const SizedBox(height: 16),
-          
+
           // 需求统计
           _buildStatItem('总需求数', '${_parseResult!.requirements.length}'),
-          _buildStatItem('高优先级', '${_parseResult!.requirements.where((r) => r['priority'] == 'HIGH').length}'),
-          _buildStatItem('中优先级', '${_parseResult!.requirements.where((r) => r['priority'] == 'MEDIUM').length}'),
-          _buildStatItem('低优先级', '${_parseResult!.requirements.where((r) => r['priority'] == 'LOW').length}'),
+          _buildStatItem('高优先级',
+              '${_parseResult!.requirements.where((r) => r['priority'] == 'HIGH').length}'),
+          _buildStatItem('中优先级',
+              '${_parseResult!.requirements.where((r) => r['priority'] == 'MEDIUM').length}'),
+          _buildStatItem('低优先级',
+              '${_parseResult!.requirements.where((r) => r['priority'] == 'LOW').length}'),
         ],
       ),
     );
@@ -454,7 +461,7 @@ class _ExcelParseResultWidgetState extends ConsumerState<ExcelParseResultWidget>
   Widget _getPriorityChip(String? priority) {
     Color color;
     String text;
-    
+
     switch (priority) {
       case 'HIGH':
         color = Colors.red;
@@ -476,9 +483,9 @@ class _ExcelParseResultWidgetState extends ConsumerState<ExcelParseResultWidget>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         text,
@@ -519,7 +526,8 @@ class ExcelParseResult {
           .map((row) => List<dynamic>.from(row as List))
           .toList(),
       requirements: List<Map<String, dynamic>>.from(
-        (json['requirements'] as List).map((req) => Map<String, dynamic>.from(req as Map)),
+        (json['requirements'] as List)
+            .map((req) => Map<String, dynamic>.from(req as Map)),
       ),
       statistics: Map<String, dynamic>.from(json['statistics'] as Map),
     );

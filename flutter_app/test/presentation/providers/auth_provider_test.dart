@@ -7,6 +7,7 @@ import 'package:flowplan_app/presentation/providers/auth_provider.dart';
 import 'package:flowplan_app/domain/entities/user.dart';
 import 'package:flowplan_app/domain/usecases/auth_usecases.dart';
 import 'package:flowplan_app/data/models/user_model.dart';
+import 'package:flowplan_app/presentation/providers/dependencies.dart';
 
 import 'auth_provider_test.mocks.dart';
 
@@ -38,7 +39,7 @@ void main() {
       // Arrange
       const username = 'testuser';
       const password = 'password123';
-      
+
       final loginResponse = LoginResponse(
         token: 'test_token',
         refreshToken: 'refresh_token',
@@ -51,9 +52,9 @@ void main() {
           role: 'USER',
         ),
       );
-      
+
       final loginResult = LoginResult.success(loginResponse);
-      
+
       when(mockAuthUseCases.login(
         username: username,
         password: password,
@@ -72,7 +73,7 @@ void main() {
       // Assert final success state
       final finalState = container.read(authStateProvider);
       expect(finalState, isA<AuthSuccess>());
-      
+
       final successState = finalState as AuthSuccess;
       expect(successState.user.username, equals(username));
       expect(successState.user.email, equals('test@example.com'));
@@ -83,9 +84,9 @@ void main() {
       const username = 'testuser';
       const password = 'wrongpassword';
       const errorMessage = 'Invalid credentials';
-      
+
       final loginResult = LoginResult.failure(errorMessage);
-      
+
       when(mockAuthUseCases.login(
         username: username,
         password: password,
@@ -99,7 +100,7 @@ void main() {
       // Assert
       final finalState = container.read(authStateProvider);
       expect(finalState, isA<AuthError>());
-      
+
       final errorState = finalState as AuthError;
       expect(errorState.message, equals(errorMessage));
     });
@@ -107,7 +108,7 @@ void main() {
     test('logout should emit AuthInitial', () async {
       // Arrange
       final logoutResult = LogoutResult.success();
-      
+
       when(mockAuthUseCases.logout()).thenAnswer((_) async => logoutResult);
 
       final notifier = container.read(authStateProvider.notifier);
@@ -128,10 +129,11 @@ void main() {
         email: 'test@example.com',
         role: 'USER',
       );
-      
+
       final userResult = UserResult.success(userInfo);
-      
-      when(mockAuthUseCases.getCurrentUser()).thenAnswer((_) async => userResult);
+
+      when(mockAuthUseCases.getCurrentUser())
+          .thenAnswer((_) async => userResult);
 
       final notifier = container.read(authStateProvider.notifier);
 
@@ -141,7 +143,7 @@ void main() {
       // Assert
       final finalState = container.read(authStateProvider);
       expect(finalState, isA<AuthSuccess>());
-      
+
       final successState = finalState as AuthSuccess;
       expect(successState.user.username, equals('testuser'));
     });
@@ -149,8 +151,9 @@ void main() {
     test('checkAuthStatus with no user should emit AuthInitial', () async {
       // Arrange
       final userResult = UserResult.failure('No user found');
-      
-      when(mockAuthUseCases.getCurrentUser()).thenAnswer((_) async => userResult);
+
+      when(mockAuthUseCases.getCurrentUser())
+          .thenAnswer((_) async => userResult);
 
       final notifier = container.read(authStateProvider.notifier);
 
@@ -192,12 +195,12 @@ void main() {
         email: 'test@example.com',
         role: 'USER',
       );
-      
+
       container.read(authStateProvider.notifier).state = AuthSuccess(user);
-      
+
       final isLoggedIn = container.read(isLoggedInProvider);
       expect(isLoggedIn, isTrue);
-      
+
       final currentUser = container.read(currentUserProvider);
       expect(currentUser, equals(user));
     });

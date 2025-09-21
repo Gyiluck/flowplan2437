@@ -51,3 +51,5 @@ spring:
           events:
             log:
               LOG_QUERIES_SLOWER_THAN_MS: 1000
+        naming:
+          physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy

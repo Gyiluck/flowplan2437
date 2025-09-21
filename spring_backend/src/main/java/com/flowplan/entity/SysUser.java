@@ -54,14 +54,14 @@ public class SysUser extends BaseEntity {
     /**
      * 所属组织ID
      */
-    @Column(name = "org_id", nullable = false)
+    @Column(name = "org_id")
     private Long orgId;
     
     /**
      * 所属组织
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "org_id", insertable = false, updatable = false)
+    @JoinColumn(name = "org_id")
     private SysOrg org;
     
     /**

@@ -3,9 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/project_provider.dart';
 import '../../../domain/entities/project.dart';
 
-/**
- * 项目详情页面
- */
+/// 项目详情页面
 class ProjectDetailPage extends ConsumerStatefulWidget {
   final int projectId;
 
@@ -32,7 +30,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
   Widget build(BuildContext context) {
     final projectState = ref.watch(projectStateProvider);
     final currentProject = ref.watch(currentProjectProvider);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: Text('项目详情 #${widget.projectId}'),
@@ -56,7 +54,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
         child: CircularProgressIndicator(),
       );
     }
-    
+
     if (state is ProjectError) {
       return Center(
         child: Column(
@@ -81,7 +79,9 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () {
-                ref.read(projectStateProvider.notifier).loadProject(widget.projectId);
+                ref
+                    .read(projectStateProvider.notifier)
+                    .loadProject(widget.projectId);
               },
               child: const Text('重试'),
             ),
@@ -89,13 +89,13 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
         ),
       );
     }
-    
+
     if (project == null) {
       return const Center(
         child: Text('项目不存在'),
       );
     }
-    
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -104,11 +104,11 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
           // 项目基本信息卡片
           _buildProjectInfoCard(project),
           const SizedBox(height: 16),
-          
+
           // 项目统计信息
           _buildProjectStatsCard(project),
           const SizedBox(height: 16),
-          
+
           // 项目描述
           _buildProjectDescriptionCard(project),
         ],
@@ -130,13 +130,12 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
                 Text(
                   '项目信息',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            
             _buildInfoRow('项目名称', project.projectName),
             _buildInfoRow('状态', project.status.description),
             _buildInfoRow('优先级', project.priority.description),
@@ -165,13 +164,12 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
                 Text(
                   '项目统计',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            
             if (project.todoStats != null) ...[
               _buildStatsRow('总任务数', project.todoStats!.total.toString()),
               _buildStatsRow('已完成', project.todoStats!.completed.toString()),
@@ -200,13 +198,12 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
                 Text(
                   '项目描述',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            
             Text(
               project.description ?? '暂无描述',
               style: Theme.of(context).textTheme.bodyMedium,
@@ -263,7 +260,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: Colors.blue.withOpacity(0.1),
+              color: Colors.blue.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -282,7 +279,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
 
   String _formatDateTime(DateTime dateTime) {
     return '${dateTime.year}-${dateTime.month.toString().padLeft(2, '0')}-${dateTime.day.toString().padLeft(2, '0')} '
-           '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
+        '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
   }
 
   void _showEditProjectDialog(BuildContext context, Project project) {

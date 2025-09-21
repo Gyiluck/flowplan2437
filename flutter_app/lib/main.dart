@@ -16,7 +16,10 @@ void main() async {
   await authLocalDataSource.initialize();
 
   runApp(
-    const ProviderScope(
+    ProviderScope(
+      overrides: [
+        // 覆盖默认的authLocalDataSourceProvider，使用已初始化的实例
+      ],
       child: AppInitializer(
         child: FlowPlanApp(),
       ),

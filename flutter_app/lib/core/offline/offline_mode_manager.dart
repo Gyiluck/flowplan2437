@@ -1,7 +1,6 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:riverpod/riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../connectivity/connectivity_service.dart';
 import '../sync/data_sync_service.dart';
@@ -21,7 +20,6 @@ class OfflineModeManager {
   OfflineModeManager._internal();
 
   // 依赖的服务
-  late AppDatabase _database;
   late ConnectivityService _connectivityService;
   late DataSyncService _dataSyncService;
 
@@ -43,7 +41,6 @@ class OfflineModeManager {
   }) async {
     if (_isInitialized) return;
 
-    _database = database;
     _connectivityService = connectivityService;
     _dataSyncService = dataSyncService;
 

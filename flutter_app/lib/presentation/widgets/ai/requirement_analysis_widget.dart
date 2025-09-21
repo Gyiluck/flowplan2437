@@ -7,16 +7,18 @@ class RequirementAnalysisWidget extends ConsumerStatefulWidget {
   final Function(Map<String, dynamic>)? onAnalysisComplete;
 
   const RequirementAnalysisWidget({
-    Key? key,
+    super.key,
     this.initialRequirement,
     this.onAnalysisComplete,
-  }) : super(key: key);
+  });
 
   @override
-  ConsumerState<RequirementAnalysisWidget> createState() => _RequirementAnalysisWidgetState();
+  ConsumerState<RequirementAnalysisWidget> createState() =>
+      _RequirementAnalysisWidgetState();
 }
 
-class _RequirementAnalysisWidgetState extends ConsumerState<RequirementAnalysisWidget> {
+class _RequirementAnalysisWidgetState
+    extends ConsumerState<RequirementAnalysisWidget> {
   final TextEditingController _requirementController = TextEditingController();
   bool _isAnalyzing = false;
   AnalysisResult? _result;
@@ -47,7 +49,10 @@ class _RequirementAnalysisWidgetState extends ConsumerState<RequirementAnalysisW
     try {
       // 模拟AI分析
       await Future.delayed(const Duration(seconds: 2));
-      
+
+      // 检查widget是否仍然在树中
+      if (!mounted) return;
+
       setState(() {
         _result = AnalysisResult.mock();
         _isAnalyzing = false;
@@ -57,10 +62,13 @@ class _RequirementAnalysisWidgetState extends ConsumerState<RequirementAnalysisW
         widget.onAnalysisComplete!(_result!.toJson());
       }
     } catch (e) {
+      // 检查widget是否仍然在树中
+      if (!mounted) return;
+
       setState(() {
         _isAnalyzing = false;
       });
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('分析失败: ${e.toString()}')),
       );
@@ -104,7 +112,7 @@ class _RequirementAnalysisWidgetState extends ConsumerState<RequirementAnalysisW
                   children: [
                     ElevatedButton.icon(
                       onPressed: _isAnalyzing ? null : _startAnalysis,
-                      icon: _isAnalyzing 
+                      icon: _isAnalyzing
                           ? const SizedBox(
                               width: 16,
                               height: 16,
@@ -124,9 +132,9 @@ class _RequirementAnalysisWidgetState extends ConsumerState<RequirementAnalysisW
             ),
           ),
         ),
-        
+
         const SizedBox(height: 16),
-        
+
         // 分析结果
         if (_result != null) _buildAnalysisResult(_result!),
       ],
@@ -157,18 +165,18 @@ class _RequirementAnalysisWidgetState extends ConsumerState<RequirementAnalysisW
               ],
             ),
             const SizedBox(height: 16),
-            
+
             // 功能点
             _buildSection('核心功能点', result.functionPoints, Icons.check_circle),
-            
+
             // 技术建议
             _buildSection('技术建议', result.technicalSuggestions, Icons.lightbulb),
-            
+
             // 风险提醒
             _buildSection('风险提醒', result.risks, Icons.warning),
-            
+
             const SizedBox(height: 16),
-            
+
             // 操作按钮
             Row(
               children: [
@@ -221,15 +229,15 @@ class _RequirementAnalysisWidgetState extends ConsumerState<RequirementAnalysisW
         ),
         const SizedBox(height: 8),
         ...items.map((item) => Padding(
-          padding: const EdgeInsets.only(left: 24, bottom: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('• ', style: TextStyle(color: Colors.grey.shade600)),
-              Expanded(child: Text(item)),
-            ],
-          ),
-        )),
+              padding: const EdgeInsets.only(left: 24, bottom: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('• ', style: TextStyle(color: Colors.grey.shade600)),
+                  Expanded(child: Text(item)),
+                ],
+              ),
+            )),
         const SizedBox(height: 16),
       ],
     );

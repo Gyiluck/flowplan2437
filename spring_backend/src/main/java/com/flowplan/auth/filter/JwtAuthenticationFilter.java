@@ -62,14 +62,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         
                         SecurityContextHolder.getContext().setAuthentication(authentication);
-                        log.debug(\"用户 {} 认证成功\", username);
+                        log.debug("用户 {} 认证成功", username);
                     } else {
-                        log.warn(\"用户 {} 的Token验证失败\", username);
+                        log.warn("用户 {} 的Token验证失败", username);
                     }
                 }
             }
         } catch (Exception ex) {
-            log.error(\"用户认证失败: {}\", ex.getMessage());
+            log.error("用户认证失败: {}", ex.getMessage());
             // 不抛出异常，让请求继续，由其他安全组件处理
         }
         
@@ -92,10 +92,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         
         // 白名单路径，不需要JWT认证
-        return path.startsWith(\"/api/auth/\") ||
-               path.startsWith(\"/api/public/\") ||
-               path.startsWith(\"/actuator/\") ||
-               path.equals(\"/api/\") ||
-               path.equals(\"/\");
+        return path.startsWith("/api/auth/") ||
+               path.startsWith("/api/public/") ||
+               path.startsWith("/actuator/") ||
+               path.equals("/api/") ||
+               path.equals("/");
     }
 }

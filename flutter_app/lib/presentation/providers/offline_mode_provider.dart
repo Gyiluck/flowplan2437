@@ -1,4 +1,4 @@
-import 'package:riverpod/riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 
@@ -91,9 +91,8 @@ final forceOfflineModeProvider = StateProvider<bool>((ref) {
 /// 切换离线模式的Notifier
 class OfflineModeNotifier extends StateNotifier<OfflineModeStatus> {
   final OfflineModeManager _offlineModeManager;
-  final Ref _ref;
 
-  OfflineModeNotifier(this._offlineModeManager, this._ref)
+  OfflineModeNotifier(this._offlineModeManager)
       : super(OfflineModeStatus.online) {
     // 监听离线模式状态变化
     _offlineModeManager.status.listen((status) {
@@ -121,5 +120,5 @@ class OfflineModeNotifier extends StateNotifier<OfflineModeStatus> {
 final offlineModeNotifierProvider =
     StateNotifierProvider<OfflineModeNotifier, OfflineModeStatus>((ref) {
   final offlineModeManager = ref.watch(offlineModeManagerProvider);
-  return OfflineModeNotifier(offlineModeManager, ref);
+  return OfflineModeNotifier(offlineModeManager);
 });

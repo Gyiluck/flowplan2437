@@ -243,16 +243,8 @@ public class CollaborationService {
             try {
                 String logKey = String.format(COLLABORATION_LOG_KEY, projectId);
                 
-                var logEntry = new Object() {
-                    public final String userId = CollaborationService.this.getUserId(userId);
-                    public final String action = CollaborationService.this.getAction(action);
-                    public final String description = CollaborationService.this.getDescription(description);
-                    public final LocalDateTime timestamp = LocalDateTime.now();
-                    
-                    private String getUserId(String userId) { return userId; }
-                    private String getAction(String action) { return action; }
-                    private String getDescription(String description) { return description; }
-                };
+                // 创建日志条目对象
+                LogEntry logEntry = new LogEntry(userId, action, description, LocalDateTime.now());
                 
                 // 使用List数据结构存储日志，限制最大长度
                 redisTemplate.opsForList().leftPush(logKey, logEntry);
@@ -267,7 +259,24 @@ public class CollaborationService {
             }
         });
     }
-
+    
+    /**
+     * 协作日志条目类
+     */
+    public static class LogEntry {
+        public final String userId;
+        public final String action;
+        public final String description;
+        public final LocalDateTime timestamp;
+        
+        public LogEntry(String userId, String action, String description, LocalDateTime timestamp) {
+            this.userId = userId;
+            this.action = action;
+            this.description = description;
+            this.timestamp = timestamp;
+        }
+    }
+    
     // Getter方法，用于支持匿名内部类
     private String getUserId(String userId) { return userId; }
     private String getAction(String action) { return action; }

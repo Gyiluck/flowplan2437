@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../widgets/excel/excel_upload_widget.dart';
 import '../../widgets/excel/excel_parse_result_widget.dart';
 import '../../widgets/platform/adaptive_card.dart';
-import '../../../core/platform/platform_detector.dart';
 import '../../../data/models/project_model.dart';
 
 /// Excel处理页面
@@ -12,9 +11,9 @@ class ExcelPage extends ConsumerStatefulWidget {
   final ProjectModel? selectedProject;
 
   const ExcelPage({
-    Key? key,
+    super.key,
     this.selectedProject,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<ExcelPage> createState() => _ExcelPageState();
@@ -441,9 +440,9 @@ class _ExcelPageState extends ConsumerState<ExcelPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         text,

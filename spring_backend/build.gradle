@@ -46,6 +46,10 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
     implementation 'org.springframework.security:spring-security-messaging'
     
+    // Swagger/OpenAPI文档
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
+    implementation 'io.swagger.core.v3:swagger-annotations:2.2.15'
+    
     // 数据库驱动
     runtimeOnly 'org.postgresql:postgresql'
     

@@ -28,14 +28,14 @@ public class ExcelPlan extends BaseEntity {
     /**
      * 关联项目ID
      */
-    @Column(name = "project_id", nullable = false)
+    @Column(name = "project_id")
     private Long projectId;
     
     /**
      * 关联项目
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "project_id", insertable = false, updatable = false)
+    @JoinColumn(name = "project_id")
     private Project project;
     
     /**
@@ -71,14 +71,14 @@ public class ExcelPlan extends BaseEntity {
     /**
      * 上传用户ID
      */
-    @Column(name = "upload_user_id", nullable = false)
+    @Column(name = "upload_user_id")
     private Long uploadUserId;
     
     /**
      * 上传用户
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "upload_user_id", insertable = false, updatable = false)
+    @JoinColumn(name = "upload_user_id")
     private SysUser uploadUser;
     
     /**

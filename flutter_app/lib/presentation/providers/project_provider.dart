@@ -1,10 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/project.dart';
-import 'dependencies.dart';
 
-/**
- * 项目状态
- */
+/// 项目状态
 abstract class ProjectState {}
 
 class ProjectInitial extends ProjectState {}
@@ -26,18 +23,14 @@ class ProjectError extends ProjectState {
   ProjectError(this.message);
 }
 
-/**
- * 项目状态通知器
- */
+/// 项目状态通知器
 class ProjectStateNotifier extends StateNotifier<ProjectState> {
-  final Ref _ref;
-
-  ProjectStateNotifier(this._ref) : super(ProjectInitial());
+  ProjectStateNotifier() : super(ProjectInitial());
 
   /// 获取项目列表
   Future<void> loadProjects() async {
     state = ProjectLoading();
-    
+
     try {
       // 模拟数据
       final mockProjects = [
@@ -64,7 +57,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
           updateTime: DateTime.now().subtract(const Duration(days: 2)),
         ),
       ];
-      
+
       state = ProjectsLoaded(mockProjects);
     } catch (e) {
       state = ProjectError(e.toString());
@@ -74,7 +67,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
   /// 获取项目详情
   Future<void> loadProject(int projectId) async {
     state = ProjectLoading();
-    
+
     try {
       final mockProject = Project(
         id: projectId,
@@ -87,7 +80,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
         createTime: DateTime.now().subtract(const Duration(days: 15)),
         updateTime: DateTime.now().subtract(const Duration(days: 1)),
       );
-      
+
       state = ProjectLoaded(mockProject);
     } catch (e) {
       state = ProjectError(e.toString());
@@ -95,16 +88,13 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
   }
 }
 
-/**
- * 项目状态Provider
- */
-final projectStateProvider = StateNotifierProvider<ProjectStateNotifier, ProjectState>((ref) {
-  return ProjectStateNotifier(ref);
+/// 项目状态Provider
+final projectStateProvider =
+    StateNotifierProvider<ProjectStateNotifier, ProjectState>((ref) {
+  return ProjectStateNotifier();
 });
 
-/**
- * 项目列表Provider
- */
+/// 项目列表Provider
 final projectsProvider = Provider<List<Project>>((ref) {
   final projectState = ref.watch(projectStateProvider);
   if (projectState is ProjectsLoaded) {
@@ -113,9 +103,7 @@ final projectsProvider = Provider<List<Project>>((ref) {
   return [];
 });
 
-/**
- * 当前项目Provider
- */
+/// 当前项目Provider
 final currentProjectProvider = Provider<Project?>((ref) {
   final projectState = ref.watch(projectStateProvider);
   if (projectState is ProjectLoaded) {

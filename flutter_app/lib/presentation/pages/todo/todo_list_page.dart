@@ -6,9 +6,7 @@ import '../../../domain/entities/project.dart' show Priority;
 import '../../widgets/platform/adaptive_card.dart';
 import '../../../core/platform/platform_detector.dart';
 
-/**
- * 待办任务列表页面
- */
+/// 待办任务列表页面
 class TodoListPage extends ConsumerStatefulWidget {
   const TodoListPage({super.key});
 
@@ -353,9 +351,9 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         priority.description,
@@ -372,7 +370,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -392,6 +390,29 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildActionButton(String text, Color color, VoidCallback onPressed) {
+    return InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: color,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ),
     );
   }
@@ -429,29 +450,6 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
     );
   }
 
-  Widget _buildActionButton(String text, Color color, VoidCallback onPressed) {
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withOpacity(0.3)),
-        ),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: color,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-
   String _formatDate(DateTime date) {
     final now = DateTime.now();
     final difference = date.difference(now).inDays;
@@ -461,7 +459,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
     } else if (difference == 1) {
       return '明天';
     } else if (difference > 0) {
-      return '${difference}天后';
+      return '$difference天后';
     } else {
       return '已过期${difference.abs()}天';
     }

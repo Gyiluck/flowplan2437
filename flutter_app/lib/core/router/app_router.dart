@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import '../../presentation/pages/auth/login_page.dart';
 import '../../presentation/pages/auth/register_page.dart';
 import '../../presentation/pages/dashboard_page.dart';
@@ -8,7 +10,7 @@ import '../../presentation/pages/project/project_detail_page.dart';
 import '../../presentation/pages/todo/todo_list_page.dart';
 import '../../presentation/pages/excel/excel_page.dart';
 import '../../presentation/providers/auth_provider.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../presentation/providers/dependencies.dart';
 
 /// 应用路由配置
 class AppRouter {
@@ -68,9 +70,11 @@ class AppRouter {
     ],
 
     // 路由重定向逻辑
-    redirect: (context, state) {
+    redirect: (context, state) async {
       // 获取认证状态
-      // 注意：在生产环境中需要使用 ProviderContainer 来获取状态
+      final container = ProviderScope.containerOf(context);
+      final authState = container.read(authStateProvider);
+
       final publicRoutes = ['/login', '/register'];
 
       // 如果是公开路由，直接通过
@@ -78,12 +82,30 @@ class AppRouter {
         return null;
       }
 
-      // TODO: 实现认证检查逻辑
-      // final container = ProviderContainer();
-      // final authState = container.read(authProvider);
-      // if (!authState.isAuthenticated) {
-      //   return '/login';
-      // }
+      // 检查用户是否已认证
+      if (authState is! AuthSuccess) {
+        // 检查网络连接状态
+        final connectivityResult = await Connectivity().checkConnectivity();
+        final isOnline = !connectivityResult.contains(ConnectivityResult.none);
+
+        if (!isOnline) {
+          // 离线模式下，检查是否有本地存储的用户信息
+          try {
+            final authUseCases = container.read(authUseCasesProvider);
+            final storedUserInfo = await authUseCases.getStoredUserInfo();
+
+            if (storedUserInfo != null) {
+              // 有本地用户信息，允许访问受保护的路由
+              return null;
+            }
+          } catch (e) {
+            // 静默处理错误
+          }
+        }
+
+        // 未认证用户重定向到登录页面
+        return '/login';
+      }
 
       return null;
     },

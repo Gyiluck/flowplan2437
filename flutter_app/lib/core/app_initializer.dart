@@ -5,15 +5,14 @@ import 'offline/offline_mode_manager.dart';
 import 'connectivity/connectivity_service.dart';
 import 'sync/data_sync_service.dart';
 import '../data/database/app_database.dart';
-import '../data/datasources/remote/project_api_service.dart';
-import '../data/datasources/remote/auth_api_service.dart';
-import 'package:dio/dio.dart';
+import '../presentation/providers/dependencies.dart';
+import '../presentation/providers/auth_provider.dart';
 
 /// 应用初始化器
 class AppInitializer extends ConsumerStatefulWidget {
   final Widget child;
 
-  const AppInitializer({Key? key, required this.child}) : super(key: key);
+  const AppInitializer({super.key, required this.child});
 
   @override
   ConsumerState<AppInitializer> createState() => _AppInitializerState();
@@ -37,10 +36,9 @@ class _AppInitializerState extends ConsumerState<AppInitializer> {
       final connectivityService = ConnectivityService();
       await connectivityService.initialize();
 
-      // 初始化API服务
-      final dio = Dio();
-      final projectApiService = ProjectApiService(dio);
-      final authApiService = AuthApiService(dio);
+      // 使用依赖注入获取API服务
+      final authApiService = ref.read(authApiServiceProvider);
+      final projectApiService = ref.read(projectApiServiceProvider);
 
       // 初始化数据同步服务
       final dataSyncService = DataSyncService();
@@ -58,6 +56,9 @@ class _AppInitializerState extends ConsumerState<AppInitializer> {
         connectivityService: connectivityService,
         dataSyncService: dataSyncService,
       );
+
+      // 检查认证状态（包括离线状态）
+      await ref.read(authStateProvider.notifier).checkAuthStatus();
 
       setState(() {
         _isInitialized = true;

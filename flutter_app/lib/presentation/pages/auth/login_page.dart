@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'dart:async'; // 添加StreamSubscription导入
 import '../../providers/auth_provider.dart';
 import '../../widgets/platform/adaptive_button.dart';
 import '../../widgets/platform/adaptive_text_field.dart';
 import '../../widgets/platform/adaptive_card.dart';
 import '../../../core/platform/platform_detector.dart';
+// 修正导入路径
 
 /// 登录页面
 class LoginPage extends ConsumerStatefulWidget {
@@ -20,11 +23,41 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isOnline = true; // 网络状态
+  late StreamSubscription<List<ConnectivityResult>>
+      _connectivitySubscription; // 网络状态监听
+
+  @override
+  void initState() {
+    super.initState();
+    _checkConnectivity(); // 初始化时检查网络状态
+    _listenToConnectivityChanges(); // 监听网络状态变化
+  }
+
+  // 检查网络连接状态
+  Future<void> _checkConnectivity() async {
+    final connectivityResult = await Connectivity().checkConnectivity();
+    setState(() {
+      _isOnline = connectivityResult.contains(ConnectivityResult.none) == false;
+    });
+  }
+
+  // 监听网络状态变化
+  void _listenToConnectivityChanges() {
+    _connectivitySubscription = Connectivity()
+        .onConnectivityChanged
+        .listen((List<ConnectivityResult> result) {
+      setState(() {
+        _isOnline = result.contains(ConnectivityResult.none) == false;
+      });
+    });
+  }
 
   @override
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+    _connectivitySubscription.cancel(); // 取消网络状态监听
     super.dispose();
   }
 
@@ -92,7 +125,32 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       color: Colors.grey[600],
                     ),
               ),
-              const SizedBox(height: 48),
+
+              // 网络状态提示
+              if (!_isOnline)
+                Container(
+                  margin: const EdgeInsets.only(top: 16, bottom: 16),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.orange[50],
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.orange[200]!),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.wifi_off, color: Colors.orange[700], size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        '您当前处于离线状态，将使用本地存储的认证信息登录',
+                        style: TextStyle(
+                          color: Colors.orange[800],
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 24),
 
               // 用户名输入框
               AdaptiveTextField(
@@ -206,7 +264,33 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             color: Colors.grey[600],
                           ),
                     ),
-                    const SizedBox(height: 48),
+
+                    // 网络状态提示
+                    if (!_isOnline)
+                      Container(
+                        margin: const EdgeInsets.only(top: 16, bottom: 24),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.orange[50],
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.orange[200]!),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.wifi_off,
+                                color: Colors.orange[700], size: 20),
+                            const SizedBox(width: 8),
+                            Text(
+                              '您当前处于离线状态，将使用本地存储的认证信息登录',
+                              style: TextStyle(
+                                color: Colors.orange[800],
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 24),
 
                     // 用户名输入框
                     AdaptiveTextField(
@@ -344,11 +428,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     );
   }
 
-  void _handleLogin() {
+  void _handleLogin() async {
+    // 在登录前检查网络状态
+    await _checkConnectivity();
+
     if (_formKey.currentState!.validate()) {
+      // 调用现有的登录方法，传入用户名和密码
       ref.read(authStateProvider.notifier).login(
-            _usernameController.text,
-            _passwordController.text,
+            _usernameController.text.trim(),
+            _passwordController.text.trim(),
           );
     }
   }

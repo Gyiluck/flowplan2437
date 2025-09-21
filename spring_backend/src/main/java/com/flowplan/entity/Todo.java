@@ -1,7 +1,7 @@
 package com.flowplan.entity;
 
-import com.flowplan.entity.enums.Priority;
 import com.flowplan.entity.enums.TodoStatus;
+import com.flowplan.entity.enums.Priority;
 import com.flowplan.entity.enums.TodoType;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -33,14 +33,14 @@ public class Todo extends BaseEntity {
     /**
      * 关联项目ID
      */
-    @Column(name = "project_id", nullable = false)
+    @Column(name = "project_id")
     private Long projectId;
     
     /**
      * 关联项目
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "project_id", insertable = false, updatable = false)
+    @JoinColumn(name = "project_id")
     private Project project;
     
     /**
@@ -86,20 +86,20 @@ public class Todo extends BaseEntity {
      * 负责人
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "assignee_id", insertable = false, updatable = false)
+    @JoinColumn(name = "assignee_id")
     private SysUser assignee;
     
     /**
      * 报告人ID
      */
-    @Column(name = "reporter_id", nullable = false)
+    @Column(name = "reporter_id")
     private Long reporterId;
     
     /**
      * 报告人
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reporter_id", insertable = false, updatable = false)
+    @JoinColumn(name = "reporter_id")
     private SysUser reporter;
     
     /**

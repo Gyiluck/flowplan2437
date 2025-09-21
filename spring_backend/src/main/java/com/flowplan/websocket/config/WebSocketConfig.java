@@ -1,6 +1,5 @@
 package com.flowplan.websocket.config;
 
-import com.flowplan.auth.filter.JwtAuthenticationFilter;
 import com.flowplan.auth.util.JwtTokenUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +12,8 @@ import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -21,37 +22,37 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
-import java.util.concurrent.Executors;
-
 /**
  * WebSocket配置类
- * 利用Java 21虚拟线程特性优化并发处理能力
- * 支持10,000+并发WebSocket连接
+ * 
+ * @author FlowPlan Team
  */
 @Slf4j
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
-
+    
     @Autowired
     private JwtTokenUtil jwtTokenUtil;
-
+    
     @Autowired
     private UserDetailsService userDetailsService;
 
     /**
      * 配置消息代理
-     * 启用内存消息代理，支持实时协作场景
      */
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
+        // 创建任务调度器
+        ThreadPoolTaskScheduler taskScheduler = new ThreadPoolTaskScheduler();
+        taskScheduler.setPoolSize(Runtime.getRuntime().availableProcessors() * 2);
+        taskScheduler.setThreadNamePrefix("websocket-broker-");
+        taskScheduler.initialize();
+        
         // 启用简单消息代理
         config.enableSimpleBroker("/topic", "/queue")
-              .setTaskScheduler(Executors.newScheduledThreadPool(
-                  Runtime.getRuntime().availableProcessors() * 2,
-                  Thread.ofVirtual().name("websocket-broker-", 1).factory()
-              ));
-        
+              .setTaskScheduler(taskScheduler);
+
         // 设置应用程序前缀
         config.setApplicationDestinationPrefixes("/app");
         
@@ -65,13 +66,16 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
      */
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
+        // 创建任务调度器
+        ThreadPoolTaskScheduler taskScheduler = new ThreadPoolTaskScheduler();
+        taskScheduler.setPoolSize(Runtime.getRuntime().availableProcessors());
+        taskScheduler.setThreadNamePrefix("websocket-endpoint-");
+        taskScheduler.initialize();
+        
         registry.addEndpoint("/ws/collaboration")
                 .setAllowedOriginPatterns("*")
                 .withSockJS()
-                .setTaskScheduler(Executors.newScheduledThreadPool(
-                    Runtime.getRuntime().availableProcessors(),
-                    Thread.ofVirtual().name("websocket-endpoint-", 1).factory()
-                ));
+                .setTaskScheduler(taskScheduler);
     }
 
     /**
@@ -92,10 +96,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         token = token.substring(7);
                         try {
                             // 验证Token
-                            if (jwtTokenUtil.validateToken(token)) {
-                                String username = jwtTokenUtil.getUsernameFromToken(token);
-                                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                                
+                            String username = jwtTokenUtil.getUsernameFromToken(token);
+                            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                            if (jwtTokenUtil.validateToken(token, userDetails)) {
                                 UsernamePasswordAuthenticationToken authToken = 
                                     new UsernamePasswordAuthenticationToken(
                                         userDetails, null, userDetails.getAuthorities());

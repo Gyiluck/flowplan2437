@@ -26,27 +26,27 @@ public class ExcelTodoRel extends BaseEntity {
     /**
      * Excel计划ID
      */
-    @Column(name = "excel_id", nullable = false)
+    @Column(name = "excel_id")
     private Long excelId;
     
     /**
      * Excel计划
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "excel_id", insertable = false, updatable = false)
+    @JoinColumn(name = "excel_id")
     private ExcelPlan excelPlan;
     
     /**
      * 待办ID
      */
-    @Column(name = "todo_id", nullable = false)
+    @Column(name = "todo_id")
     private Long todoId;
     
     /**
      * 待办任务
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "todo_id", insertable = false, updatable = false)
+    @JoinColumn(name = "todo_id")
     private Todo todo;
     
     /**

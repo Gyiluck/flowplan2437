@@ -1,7 +1,7 @@
 package com.flowplan.ai.controller;
 
 import com.flowplan.ai.service.*;
-import com.flowplan.common.response.ApiResponse;
+import com.flowplan.common.dto.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,10 +28,10 @@ public class AiController {
     public ApiResponse<AiServiceStatus> getServiceStatus() {
         try {
             AiServiceStatus status = aiService.getServiceStatus();
-            return ApiResponse.success(status);
+            return ApiResponse.success("获取服务状态成功", status);
         } catch (Exception e) {
             log.error("获取AI服务状态异常: {}", e.getMessage(), e);
-            return ApiResponse.error("获取服务状态失败: " + e.getMessage());
+            return ApiResponse.error(500, "获取服务状态失败: " + e.getMessage());
         }
     }
     
@@ -49,9 +49,9 @@ public class AiController {
             AiAnalysisResult result = aiService.analyzeRequirement(request.getRequirementText());
             
             if (result.isSuccess()) {
-                return ApiResponse.success(result);
+                return ApiResponse.success("需求分析成功", result);
             } else {
-                return ApiResponse.error(result.getMessage());
+                return ApiResponse.error(400, result.getMessage());
             }
             
         } catch (Exception e) {
@@ -74,9 +74,9 @@ public class AiController {
             AiDocumentResult result = aiService.generateFunctionSpec(request.getRequirement());
             
             if (result.isSuccess()) {
-                return ApiResponse.success(result);
+                return ApiResponse.success("功能设计文档生成成功", result);
             } else {
-                return ApiResponse.error(result.getMessage());
+                return ApiResponse.error(400, result.getMessage());
             }
             
         } catch (Exception e) {
@@ -99,9 +99,9 @@ public class AiController {
             AiDocumentResult result = aiService.generateTestCases(request.getRequirement());
             
             if (result.isSuccess()) {
-                return ApiResponse.success(result);
+                return ApiResponse.success("测试用例生成成功", result);
             } else {
-                return ApiResponse.error(result.getMessage());
+                return ApiResponse.error(400, result.getMessage());
             }
             
         } catch (Exception e) {
@@ -124,9 +124,9 @@ public class AiController {
             AiSuggestionResult result = aiService.getSmartSuggestions(request.getProjectContext());
             
             if (result.isSuccess()) {
-                return ApiResponse.success(result);
+                return ApiResponse.success("智能建议生成成功", result);
             } else {
-                return ApiResponse.error(result.getMessage());
+                return ApiResponse.error(400, result.getMessage());
             }
             
         } catch (Exception e) {
@@ -149,9 +149,9 @@ public class AiController {
             AiTaskGenerationResult result = aiService.generateTodoSuggestions(request.getExcelContent());
             
             if (result.isSuccess()) {
-                return ApiResponse.success(result);
+                return ApiResponse.success("任务建议生成成功", result);
             } else {
-                return ApiResponse.error(result.getMessage());
+                return ApiResponse.error(400, result.getMessage());
             }
             
         } catch (Exception e) {

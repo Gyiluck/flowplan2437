@@ -26,25 +26,6 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     const ExcelPage(),
   ];
 
-  static final List<Widget> _sidebarDestinations = <Widget>[
-    const ListTile(
-      leading: Icon(Icons.home),
-      title: Text('首页'),
-    ),
-    const ListTile(
-      leading: Icon(Icons.folder),
-      title: Text('项目'),
-    ),
-    const ListTile(
-      leading: Icon(Icons.assignment),
-      title: Text('待办'),
-    ),
-    const ListTile(
-      leading: Icon(Icons.upload_file),
-      title: Text('Excel'),
-    ),
-  ];
-
   static final List<NavigationDestination> _bottomDestinations =
       <NavigationDestination>[
     const NavigationDestination(

@@ -6,12 +6,8 @@ import com.flowplan.excel.dto.ExcelParseResult;
 import com.flowplan.excel.dto.ExcelPlanResponse;
 import com.flowplan.excel.dto.ExcelUploadRequest;
 import com.flowplan.excel.service.ExcelService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,7 +19,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -36,7 +31,6 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/excel")
-@Tag(name = "Excel管理", description = "Excel文件处理相关接口")
 public class ExcelController {
     
     @Autowired
@@ -55,13 +49,12 @@ public class ExcelController {
      * 上传Excel文件
      */
     @PostMapping("/upload")
-    @Operation(summary = "上传Excel文件", description = "上传Excel需求文件到指定项目")
     @PreAuthorize("hasRole('ADMIN') or hasRole('DEVELOPER') or hasRole('DEMANDER')")
     public ResponseEntity<ApiResponse<ExcelPlanResponse>> uploadExcel(
-            @Parameter(description = "Excel文件") @RequestParam("file") MultipartFile file,
-            @Parameter(description = "项目ID") @RequestParam("projectId") Long projectId,
-            @Parameter(description = "需求提供方") @RequestParam(value = "demander", required = false) String demander,
-            @Parameter(description = "描述") @RequestParam(value = "description", required = false) String description,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("projectId") Long projectId,
+            @RequestParam(value = "demander", required = false) String demander,
+            @RequestParam(value = "description", required = false) String description,
             HttpServletRequest httpRequest) {
         try {
             Long userId = getUserIdFromToken(httpRequest);
@@ -84,9 +77,8 @@ public class ExcelController {
      * 解析Excel文件
      */
     @PostMapping("/parse")
-    @Operation(summary = "解析Excel文件", description = "解析已上传的Excel文件内容")
     public ResponseEntity<ApiResponse<ExcelParseResult>> parseExcel(
-            @Parameter(description = "Excel计划ID") @RequestParam("excelPlanId") Long excelPlanId) {
+            @RequestParam("excelPlanId") Long excelPlanId) {
         try {
             ExcelPlanResponse excelPlan = excelService.getExcelPlan(excelPlanId);
             ExcelParseResult parseResult = excelService.parseExcelFile(excelPlan.getFilePath());
@@ -102,7 +94,6 @@ public class ExcelController {
      * 获取Excel计划详情
      */
     @GetMapping("/{excelPlanId}")
-    @Operation(summary = "获取Excel计划详情", description = "根据ID获取Excel计划的详细信息")
     public ResponseEntity<ApiResponse<ExcelPlanResponse>> getExcelPlan(@PathVariable Long excelPlanId) {
         try {
             ExcelPlanResponse response = excelService.getExcelPlan(excelPlanId);
@@ -118,13 +109,12 @@ public class ExcelController {
      * 分页查询Excel计划列表
      */
     @GetMapping
-    @Operation(summary = "分页查询Excel计划", description = "根据条件分页查询Excel计划列表")
     public ResponseEntity<ApiResponse<Page<ExcelPlanResponse>>> getExcelPlans(
-            @Parameter(description = "项目ID") @RequestParam(required = false) Long projectId,
-            @Parameter(description = "上传用户ID") @RequestParam(required = false) Long uploadUserId,
-            @Parameter(description = "关键词搜索") @RequestParam(required = false) String keyword,
-            @Parameter(description = "页码，从0开始") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(required = false) Long projectId,
+            @RequestParam(required = false) Long uploadUserId,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
         try {
             Page<ExcelPlanResponse> response = excelService.getExcelPlans(projectId, uploadUserId, keyword, page, size);
             return ResponseEntity.ok(ApiResponse.success("查询Excel计划列表成功", response));
@@ -139,7 +129,6 @@ public class ExcelController {
      * 获取项目下的Excel计划列表
      */
     @GetMapping("/project/{projectId}")
-    @Operation(summary = "获取项目Excel计划", description = "获取指定项目下的所有Excel计划")
     public ResponseEntity<ApiResponse<List<ExcelPlanResponse>>> getProjectExcelPlans(@PathVariable Long projectId) {
         try {
             List<ExcelPlanResponse> response = excelService.getProjectExcelPlans(projectId);
@@ -155,7 +144,6 @@ public class ExcelController {
      * 删除Excel计划
      */
     @DeleteMapping("/{excelPlanId}")
-    @Operation(summary = "删除Excel计划", description = "删除指定的Excel计划及文件")
     @PreAuthorize("hasRole('ADMIN') or hasRole('DEVELOPER') or hasRole('DEMANDER')")
     public ResponseEntity<ApiResponse<Void>> deleteExcelPlan(
             @PathVariable Long excelPlanId,
@@ -175,7 +163,6 @@ public class ExcelController {
      * 下载Excel文件
      */
     @GetMapping("/{excelPlanId}/download")
-    @Operation(summary = "下载Excel文件", description = "下载指定的Excel文件")
     public ResponseEntity<byte[]> downloadExcel(
             @PathVariable Long excelPlanId,
             HttpServletResponse response) {
@@ -204,13 +191,12 @@ public class ExcelController {
      * 上传并解析Excel文件（一体化接口）
      */
     @PostMapping("/upload-and-parse")
-    @Operation(summary = "上传并解析Excel", description = "上传Excel文件并立即解析其内容")
     @PreAuthorize("hasRole('ADMIN') or hasRole('DEVELOPER') or hasRole('DEMANDER')")
     public ResponseEntity<ApiResponse<UploadAndParseResult>> uploadAndParseExcel(
-            @Parameter(description = "Excel文件") @RequestParam("file") MultipartFile file,
-            @Parameter(description = "项目ID") @RequestParam("projectId") Long projectId,
-            @Parameter(description = "需求提供方") @RequestParam(value = "demander", required = false) String demander,
-            @Parameter(description = "描述") @RequestParam(value = "description", required = false) String description,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("projectId") Long projectId,
+            @RequestParam(value = "demander", required = false) String demander,
+            @RequestParam(value = "description", required = false) String description,
             HttpServletRequest httpRequest) {
         try {
             Long userId = getUserIdFromToken(httpRequest);

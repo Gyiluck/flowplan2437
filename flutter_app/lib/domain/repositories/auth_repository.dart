@@ -1,5 +1,4 @@
 import '../../data/models/user_model.dart';
-import '../../data/models/api_response.dart';
 
 /// 认证仓储接口
 abstract class AuthRepository {

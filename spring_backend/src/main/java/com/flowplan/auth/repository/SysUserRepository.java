@@ -15,6 +15,11 @@ import java.util.Optional;
 public interface SysUserRepository extends JpaRepository<SysUser, Long> {
     
     /**
+     * 根据用户名查找用户
+     */
+    Optional<SysUser> findByUsername(String username);
+    
+    /**
      * 根据用户名查找激活用户
      */
     Optional<SysUser> findByUsernameAndIsActiveTrue(String username);

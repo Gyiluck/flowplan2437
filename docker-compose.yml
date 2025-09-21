@@ -3,7 +3,7 @@ version: '3.8'
 services:
   # PostgreSQL数据库
   postgres:
-    image: postgres:17-alpine
+    image: registry.docker-cn.com/library/postgres:17-alpine
     container_name: flowplan-postgres
     environment:
       POSTGRES_DB: flowplan
@@ -27,7 +27,7 @@ services:
 
   # Redis缓存
   redis:
-    image: redis:7-alpine
+    image: registry.docker-cn.com/library/redis:7-alpine
     container_name: flowplan-redis
     ports:
       - "6379:6379"
