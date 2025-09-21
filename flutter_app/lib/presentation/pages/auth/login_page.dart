@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/platform/adaptive_button.dart';
+import '../../widgets/platform/adaptive_text_field.dart';
+import '../../widgets/platform/adaptive_card.dart';
+import '../../../core/platform/platform_detector.dart';
 
-/**
- * 登录页面
- */
+/// 登录页面
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
@@ -33,8 +35,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     // 监听认证状态变化
     ref.listen<AuthState>(authStateProvider, (previous, next) {
       if (next is AuthSuccess) {
-        // 登录成功，跳转到主页
-        context.go('/home');
+        // 登录成功，跳转到仪表板页面
+        context.go('/dashboard');
       } else if (next is AuthError) {
         // 显示错误信息
         ScaffoldMessenger.of(context).showSnackBar(
@@ -48,62 +50,189 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Logo区域
-                  _buildLogo(),
-                  const SizedBox(height: 48),
-                  
-                  // 标题
-                  Text(
-                    'FlowPlan',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // 根据平台调整布局
+            if (PlatformDetector.isDesktop() || PlatformDetector.isWeb()) {
+              return _buildDesktopLayout(context, authState);
+            } else {
+              return _buildMobileLayout(context, authState);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileLayout(BuildContext context, AuthState authState) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Logo区域
+              _buildLogo(),
+              const SizedBox(height: 48),
+
+              // 标题
+              Text(
+                'FlowPlan',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).primaryColor,
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '需求全生命周期智能管理平台',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '需求全生命周期智能管理平台',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.grey[600],
                     ),
+              ),
+              const SizedBox(height: 48),
+
+              // 用户名输入框
+              AdaptiveTextField(
+                controller: _usernameController,
+                labelText: '用户名',
+                prefixIcon: Icons.person,
+                hintText: '请输入用户名',
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return '请输入用户名';
+                  }
+                  if (value.length < 3) {
+                    return '用户名长度不能少于3位';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // 密码输入框
+              AdaptiveTextField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                labelText: '密码',
+                prefixIcon: Icons.lock,
+                hintText: '请输入密码',
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword ? Icons.visibility : Icons.visibility_off,
                   ),
-                  const SizedBox(height: 48),
-                  
-                  // 用户名输入框
-                  TextFormField(
-                    controller: _usernameController,
-                    decoration: const InputDecoration(
-                      labelText: '用户名',
-                      prefixIcon: Icon(Icons.person),
-                      hintText: '请输入用户名',
+                  onPressed: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return '请输入密码';
+                  }
+                  if (value.length < 6) {
+                    return '密码长度不能少于6位';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 32),
+
+              // 登录按钮
+              AdaptiveButton(
+                onPressed: authState is AuthLoading ? null : _handleLogin,
+                isLoading: authState is AuthLoading,
+                child: const Text('登录'),
+              ),
+              const SizedBox(height: 24),
+
+              // 测试账号提示
+              _buildTestAccountHint(),
+              const SizedBox(height: 16),
+
+              // 注册链接
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('没有账户？'),
+                  TextButton(
+                    onPressed: () => context.push('/register'),
+                    child: const Text('立即注册'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopLayout(BuildContext context, AuthState authState) {
+    final maxWidth = MediaQuery.of(context).size.width * 0.4;
+
+    return Center(
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Padding(
+            padding: const EdgeInsets.all(32.0),
+            child: AdaptiveCard(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Logo区域
+                    _buildLogo(),
+                    const SizedBox(height: 48),
+
+                    // 标题
+                    Text(
+                      'FlowPlan',
+                      style:
+                          Theme.of(context).textTheme.headlineLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).primaryColor,
+                              ),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return '请输入用户名';
-                      }
-                      if (value.length < 3) {
-                        return '用户名长度不能少于3位';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  
-                  // 密码输入框
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
+                    const SizedBox(height: 16),
+                    Text(
+                      '需求全生命周期智能管理平台',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: Colors.grey[600],
+                          ),
+                    ),
+                    const SizedBox(height: 48),
+
+                    // 用户名输入框
+                    AdaptiveTextField(
+                      controller: _usernameController,
+                      labelText: '用户名',
+                      prefixIcon: Icons.person,
+                      hintText: '请输入用户名',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return '请输入用户名';
+                        }
+                        if (value.length < 3) {
+                          return '用户名长度不能少于3位';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 24),
+
+                    // 密码输入框
+                    AdaptiveTextField(
+                      controller: _passwordController,
+                      obscureText: _obscurePassword,
                       labelText: '密码',
-                      prefixIcon: const Icon(Icons.lock),
+                      prefixIcon: Icons.lock,
+                      hintText: '请输入密码',
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword
@@ -116,56 +245,44 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           });
                         },
                       ),
-                      hintText: '请输入密码',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return '请输入密码';
+                        }
+                        if (value.length < 6) {
+                          return '密码长度不能少于6位';
+                        }
+                        return null;
+                      },
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return '请输入密码';
-                      }
-                      if (value.length < 6) {
-                        return '密码长度不能少于6位';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 32),
-                  
-                  // 登录按钮
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
+                    const SizedBox(height: 48),
+
+                    // 登录按钮
+                    AdaptiveButton(
                       onPressed: authState is AuthLoading ? null : _handleLogin,
-                      child: authState is AuthLoading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            )
-                          : const Text('登录'),
+                      isLoading: authState is AuthLoading,
+                      width: double.infinity,
+                      child: const Text('登录'),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  
-                  // 测试账号提示
-                  _buildTestAccountHint(),
-                  const SizedBox(height: 16),
-                  
-                  // 注册链接
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text('没有账户？'),
-                      TextButton(
-                        onPressed: () => context.push('/register'),
-                        child: const Text('立即注册'),
-                      ),
-                    ],
-                  ),
-                ],
+                    const SizedBox(height: 32),
+
+                    // 测试账号提示
+                    _buildTestAccountHint(),
+                    const SizedBox(height: 24),
+
+                    // 注册链接
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('没有账户？'),
+                        TextButton(
+                          onPressed: () => context.push('/register'),
+                          child: const Text('立即注册'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -215,10 +332,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
+          const SelectableText(
             '用户名: admin\n密码: admin123',
             style: TextStyle(
-              color: Colors.blue[700],
+              color: Colors.blue,
               fontFamily: 'monospace',
             ),
           ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../widgets/excel/excel_upload_widget.dart';
 import '../../widgets/excel/excel_parse_result_widget.dart';
+import '../../widgets/platform/adaptive_card.dart';
+import '../../../core/platform/platform_detector.dart';
 import '../../../data/models/project_model.dart';
 
 /// Excel处理页面
@@ -160,7 +162,7 @@ class _ExcelPageState extends ConsumerState<ExcelPage> {
               children: [
                 // 项目信息栏
                 _buildProjectInfoBar(),
-                
+
                 Expanded(
                   child: _showParseResult && _currentExcelPlanId != null
                       ? _buildParseResultView()
@@ -174,7 +176,7 @@ class _ExcelPageState extends ConsumerState<ExcelPage> {
   /// 其余方法实现
   Widget _buildProjectSelector() {
     return Center(
-      child: Card(
+      child: AdaptiveCard(
         margin: const EdgeInsets.all(32),
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -268,7 +270,7 @@ class _ExcelPageState extends ConsumerState<ExcelPage> {
             onUploadSuccess: _onUploadSuccess,
             onUploadError: _onUploadError,
           ),
-          
+
           // Excel计划列表
           if (_excelPlans.isNotEmpty) _buildExcelPlansList(),
         ],
@@ -277,7 +279,7 @@ class _ExcelPageState extends ConsumerState<ExcelPage> {
   }
 
   Widget _buildExcelPlansList() {
-    return Card(
+    return AdaptiveCard(
       margin: const EdgeInsets.all(16),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -302,7 +304,6 @@ class _ExcelPageState extends ConsumerState<ExcelPage> {
               ],
             ),
             const SizedBox(height: 16),
-            
             ..._excelPlans.map((plan) => _buildExcelPlanCard(plan)),
           ],
         ),
@@ -311,7 +312,7 @@ class _ExcelPageState extends ConsumerState<ExcelPage> {
   }
 
   Widget _buildExcelPlanCard(ExcelPlanModel plan) {
-    return Card(
+    return AdaptiveCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -421,7 +422,7 @@ class _ExcelPageState extends ConsumerState<ExcelPage> {
             ],
           ),
         ),
-        
+
         // 解析结果组件
         Expanded(
           child: ExcelParseResultWidget(
@@ -436,7 +437,7 @@ class _ExcelPageState extends ConsumerState<ExcelPage> {
   Widget _buildStatusChip(String status) {
     Color color = _getStatusColor(status);
     String text = _getStatusText(status);
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(

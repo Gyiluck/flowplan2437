@@ -9,6 +9,7 @@
 .vscode/
 .idea/
 .qoder/
+.dart_tool/
 *.swp
 *.swo
 *~

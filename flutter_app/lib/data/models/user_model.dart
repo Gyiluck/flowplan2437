@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/**
- * 用户数据模型
- */
+/// 用户数据模型
 class UserModel extends Equatable {
   final int id;
   final String username;
@@ -37,8 +35,8 @@ class UserModel extends Equatable {
       avatarUrl: json['avatarUrl'] as String?,
       isActive: json['isActive'] as bool? ?? true,
       createTime: DateTime.parse(json['createTime'] as String),
-      updateTime: json['updateTime'] != null 
-          ? DateTime.parse(json['updateTime'] as String) 
+      updateTime: json['updateTime'] != null
+          ? DateTime.parse(json['updateTime'] as String)
           : null,
     );
   }
@@ -125,9 +123,7 @@ class UserModel extends Equatable {
   }
 }
 
-/**
- * 登录响应模型
- */
+/// 登录响应模型
 class LoginResponse extends Equatable {
   final String token;
   final String refreshToken;
@@ -167,9 +163,7 @@ class LoginResponse extends Equatable {
   List<Object?> get props => [token, refreshToken, tokenType, expiresIn, user];
 }
 
-/**
- * 用户信息模型（登录响应中的用户信息）
- */
+/// 用户信息模型（登录响应中的用户信息）
 class UserInfo extends Equatable {
   final int id;
   final String username;
@@ -227,9 +221,7 @@ class UserInfo extends Equatable {
   List<Object?> get props => [id, username, email, role, orgName, avatarUrl];
 }
 
-/**
- * 登录请求模型
- */
+/// 登录请求模型
 class LoginRequest extends Equatable {
   final String username;
   final String password;

@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/**
- * 待办状态枚举
- */
+/// 待办状态枚举
 enum TodoStatus {
   todo('TODO', '待处理'),
   inProgress('IN_PROGRESS', '进行中'),
@@ -21,9 +19,7 @@ enum TodoStatus {
   }
 }
 
-/**
- * 待办类型枚举
- */
+/// 待办类型枚举
 enum TodoType {
   communication('COMMUNICATION', '沟通确认'),
   schedule('SCHEDULE', '排期安排'),
@@ -46,9 +42,7 @@ enum TodoType {
   }
 }
 
-/**
- * 优先级枚举（与项目共用）
- */
+/// 优先级枚举（与项目共用）
 enum Priority {
   high('HIGH', '高'),
   medium('MEDIUM', '中'),
@@ -66,9 +60,7 @@ enum Priority {
   }
 }
 
-/**
- * 待办任务数据模型
- */
+/// 待办任务数据模型
 class TodoModel extends Equatable {
   final int id;
   final int projectId;
@@ -126,14 +118,14 @@ class TodoModel extends Equatable {
       assigneeName: json['assigneeName'] as String?,
       reporterId: json['reporterId'] as int,
       reporterName: json['reporterName'] as String?,
-      dueDate: json['dueDate'] != null 
-          ? DateTime.parse(json['dueDate'] as String) 
+      dueDate: json['dueDate'] != null
+          ? DateTime.parse(json['dueDate'] as String)
           : null,
       estimatedHours: (json['estimatedHours'] as num?)?.toDouble(),
       actualHours: (json['actualHours'] as num?)?.toDouble(),
       createTime: DateTime.parse(json['createTime'] as String),
-      updateTime: json['updateTime'] != null 
-          ? DateTime.parse(json['updateTime'] as String) 
+      updateTime: json['updateTime'] != null
+          ? DateTime.parse(json['updateTime'] as String)
           : null,
       isOverdue: json['isOverdue'] as bool? ?? false,
       progress: json['progress'] as int? ?? 0,
@@ -266,9 +258,7 @@ class TodoModel extends Equatable {
       ];
 }
 
-/**
- * 待办创建请求模型
- */
+/// 待办创建请求模型
 class TodoCreateRequest extends Equatable {
   final int projectId;
   final String title;
@@ -316,9 +306,7 @@ class TodoCreateRequest extends Equatable {
       ];
 }
 
-/**
- * 待办更新请求模型
- */
+/// 待办更新请求模型
 class TodoUpdateRequest extends Equatable {
   final String? title;
   final String? description;
@@ -344,7 +332,7 @@ class TodoUpdateRequest extends Equatable {
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    
+
     if (title != null) json['title'] = title;
     if (description != null) json['description'] = description;
     if (status != null) json['status'] = status!.code;
@@ -354,7 +342,7 @@ class TodoUpdateRequest extends Equatable {
     if (dueDate != null) json['dueDate'] = dueDate!.toIso8601String();
     if (estimatedHours != null) json['estimatedHours'] = estimatedHours;
     if (actualHours != null) json['actualHours'] = actualHours;
-    
+
     return json;
   }
 

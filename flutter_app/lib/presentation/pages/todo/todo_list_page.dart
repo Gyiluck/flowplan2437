@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/todo_provider.dart';
 import '../../../domain/entities/todo.dart';
 import '../../../domain/entities/project.dart' show Priority;
+import '../../widgets/platform/adaptive_card.dart';
+import '../../../core/platform/platform_detector.dart';
 
 /**
  * 待办任务列表页面
@@ -17,18 +19,18 @@ class TodoListPage extends ConsumerStatefulWidget {
 class _TodoListPageState extends ConsumerState<TodoListPage>
     with TickerProviderStateMixin {
   late TabController _tabController;
-  
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
-    
+
     // 加载待办任务列表
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(todoStateProvider.notifier).loadTodos();
     });
   }
-  
+
   @override
   void dispose() {
     _tabController.dispose();
@@ -39,7 +41,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
   Widget build(BuildContext context) {
     final todoState = ref.watch(todoStateProvider);
     final todosByStatus = ref.watch(todosByStatusProvider);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('我的待办'),
@@ -98,7 +100,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
       ),
     );
   }
-  
+
   Widget _buildTabWithBadge(String title, int count) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -137,7 +139,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
         child: CircularProgressIndicator(),
       );
     }
-    
+
     if (state is TodoError) {
       return Center(
         child: Column(
@@ -170,7 +172,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
         ),
       );
     }
-    
+
     if (todos.isEmpty) {
       return Center(
         child: Column(
@@ -195,117 +197,141 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
         ),
       );
     }
-    
+
     return RefreshIndicator(
       onRefresh: () async {
         ref.read(todoStateProvider.notifier).loadTodos();
       },
-      child: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: todos.length,
-        itemBuilder: (context, index) {
-          final todo = todos[index];
-          return _buildTodoCard(todo);
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // 桌面平台使用网格布局
+          if (PlatformDetector.isDesktop() || PlatformDetector.isWeb()) {
+            return _buildDesktopGrid(todos);
+          } else {
+            // 移动平台使用列表布局
+            return _buildMobileList(todos);
+          }
         },
       ),
     );
   }
 
+  Widget _buildMobileList(List<Todo> todos) {
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: todos.length,
+      itemBuilder: (context, index) {
+        final todo = todos[index];
+        return _buildTodoCard(todo);
+      },
+    );
+  }
+
+  Widget _buildDesktopGrid(List<Todo> todos) {
+    return GridView.builder(
+      padding: const EdgeInsets.all(24),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        childAspectRatio: 2.2,
+        crossAxisSpacing: 24,
+        mainAxisSpacing: 24,
+      ),
+      itemCount: todos.length,
+      itemBuilder: (context, index) {
+        final todo = todos[index];
+        return _buildTodoCard(todo);
+      },
+    );
+  }
+
   Widget _buildTodoCard(Todo todo) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        onTap: () {
-          _showTodoDetailDialog(context, todo);
-        },
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AdaptiveCard(
+      onTap: () {
+        _showTodoDetailDialog(context, todo);
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 任务标题和优先级
+          Row(
             children: [
-              // 任务标题和优先级
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      todo.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              Expanded(
+                child: Text(
+                  todo.title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         decoration: todo.status == TodoStatus.done
                             ? TextDecoration.lineThrough
                             : null,
                       ),
-                    ),
-                  ),
-                  _buildPriorityChip(todo.priority),
-                ],
-              ),
-              const SizedBox(height: 8),
-              
-              // 任务描述
-              if (todo.description != null)
-                Text(
-                  todo.description!,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              const SizedBox(height: 12),
-              
-              // 任务信息
-              Row(
-                children: [
-                  _buildInfoChip(
-                    Icons.folder,
-                    todo.projectName,
-                    Colors.blue,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildInfoChip(
-                    Icons.category,
-                    todo.todoType.description,
-                    Colors.green,
-                  ),
-                  const SizedBox(width: 8),
-                  if (todo.assigneeName != null)
-                    _buildInfoChip(
-                      Icons.person,
-                      todo.assigneeName!,
-                      Colors.orange,
-                    ),
-                ],
               ),
-              const SizedBox(height: 8),
-              
-              // 截止日期和操作按钮
-              Row(
-                children: [
-                  if (todo.dueDate != null) ...[
-                    Icon(
-                      Icons.schedule,
-                      size: 16,
-                      color: todo.isNearDeadline ? Colors.red : Colors.grey,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      _formatDate(todo.dueDate!),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: todo.isNearDeadline ? Colors.red : Colors.grey,
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
-                  if (todo.status != TodoStatus.done)
-                    _buildStatusActionButtons(todo),
-                ],
-              ),
+              _buildPriorityChip(todo.priority),
             ],
           ),
-        ),
+          const SizedBox(height: 8),
+
+          // 任务描述
+          if (todo.description != null)
+            Text(
+              todo.description!,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          const SizedBox(height: 12),
+
+          // 任务信息
+          Row(
+            children: [
+              _buildInfoChip(
+                Icons.folder,
+                todo.projectName,
+                Colors.blue,
+              ),
+              const SizedBox(width: 8),
+              _buildInfoChip(
+                Icons.category,
+                todo.todoType.description,
+                Colors.green,
+              ),
+              const SizedBox(width: 8),
+              if (todo.assigneeName != null)
+                _buildInfoChip(
+                  Icons.person,
+                  todo.assigneeName!,
+                  Colors.orange,
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // 截止日期和操作按钮
+          Row(
+            children: [
+              if (todo.dueDate != null) ...[
+                Icon(
+                  Icons.schedule,
+                  size: 16,
+                  color: todo.isNearDeadline ? Colors.red : Colors.grey,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  _formatDate(todo.dueDate!),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: todo.isNearDeadline ? Colors.red : Colors.grey,
+                  ),
+                ),
+              ],
+              const Spacer(),
+              if (todo.status != TodoStatus.done)
+                _buildStatusActionButtons(todo),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -323,7 +349,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
         color = Colors.green;
         break;
     }
-    
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -429,7 +455,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
   String _formatDate(DateTime date) {
     final now = DateTime.now();
     final difference = date.difference(now).inDays;
-    
+
     if (difference == 0) {
       return '今天';
     } else if (difference == 1) {
@@ -443,7 +469,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
 
   void _updateTodoStatus(Todo todo, TodoStatus newStatus) {
     ref.read(todoStateProvider.notifier).updateTodoStatus(todo.id, newStatus);
-    
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('任务状态已更新为“${newStatus.description}”'),
@@ -500,7 +526,8 @@ class _TodoListPageState extends ConsumerState<TodoListPage>
               ],
               if (todo.description != null) ...[
                 const SizedBox(height: 12),
-                const Text('描述：', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text('描述：',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(todo.description!),
               ],

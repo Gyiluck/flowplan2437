@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/**
- * 项目状态枚举
- */
+/// 项目状态枚举
 enum ProjectStatus {
   planning('PLANNING', '规划中'),
   inProgress('IN_PROGRESS', '进行中'),
@@ -15,9 +13,7 @@ enum ProjectStatus {
   final String description;
 }
 
-/**
- * 优先级枚举
- */
+/// 优先级枚举
 enum Priority {
   high('HIGH', '高'),
   medium('MEDIUM', '中'),
@@ -28,9 +24,7 @@ enum Priority {
   final String description;
 }
 
-/**
- * 项目实体类
- */
+/// 项目实体类
 class Project extends Equatable {
   final int id;
   final String projectName;
@@ -97,9 +91,7 @@ class Project extends Equatable {
   }
 }
 
-/**
- * 待办任务统计
- */
+/// 待办任务统计
 class TodoStats extends Equatable {
   final int total;
   final int completed;

@@ -25,21 +25,22 @@ class ConnectivityService {
     _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
 
     // 获取初始连接状态
-    final connectivityResult = await _connectivity.checkConnectivity();
-    _connectionStatus = connectivityResult;
+    final results = await _connectivity.checkConnectivity();
+    _connectionStatus = results.first; // 取第一个结果
     _connectionStatusController.add(_connectionStatus);
   }
 
   /// 更新连接状态
-  void _updateConnectionStatus(ConnectivityResult result) {
-    _connectionStatus = result;
+  void _updateConnectionStatus(List<ConnectivityResult> results) {
+    // 使用第一个结果作为当前连接状态
+    _connectionStatus = results.first;
     _connectionStatusController.add(_connectionStatus);
   }
 
   /// 检查当前连接状态
   Future<ConnectivityResult> checkConnection() async {
-    final result = await _connectivity.checkConnectivity();
-    _connectionStatus = result;
+    final results = await _connectivity.checkConnectivity();
+    _connectionStatus = results.first; // 取第一个结果
     return _connectionStatus;
   }
 

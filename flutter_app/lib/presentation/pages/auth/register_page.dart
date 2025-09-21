@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/**
- * 注册页面
- */
+/// 注册页面
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
 
@@ -52,16 +50,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   // Logo区域
                   _buildLogo(),
                   const SizedBox(height: 32),
-                  
+
                   // 标题
                   Text(
                     '创建新账户',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                          fontWeight: FontWeight.bold,
+                        ),
                   ),
                   const SizedBox(height: 32),
-                  
+
                   // 用户名输入框
                   TextFormField(
                     controller: _usernameController,
@@ -84,7 +82,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // 邮箱输入框
                   TextFormField(
                     controller: _emailController,
@@ -98,14 +96,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       if (value == null || value.isEmpty) {
                         return '请输入邮箱地址';
                       }
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                          .hasMatch(value)) {
                         return '请输入有效的邮箱地址';
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // 密码输入框
                   TextFormField(
                     controller: _passwordController,
@@ -141,7 +140,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // 确认密码输入框
                   TextFormField(
                     controller: _confirmPasswordController,
@@ -174,7 +173,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     },
                   ),
                   const SizedBox(height: 32),
-                  
+
                   // 注册按钮
                   SizedBox(
                     width: double.infinity,
@@ -185,7 +184,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // 返回登录
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,

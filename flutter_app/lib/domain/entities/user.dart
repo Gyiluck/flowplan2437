@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/**
- * 用户实体类
- */
+/// 用户实体类
 class User extends Equatable {
   final int id;
   final String username;

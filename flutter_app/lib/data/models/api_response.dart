@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/**
- * 通用API响应模型
- */
+/// 通用API响应模型
 class ApiResponse<T> extends Equatable {
   final int code;
   final String message;
@@ -74,9 +72,7 @@ class ApiResponse<T> extends Equatable {
   }
 }
 
-/**
- * 分页响应模型
- */
+/// 分页响应模型
 class PageResponse<T> extends Equatable {
   final List<T> content;
   final int totalElements;
@@ -114,8 +110,8 @@ class PageResponse<T> extends Equatable {
       size: json['size'] as int,
       first: json['first'] as bool,
       last: json['last'] as bool,
-      hasNext: json['hasNext'] as bool? ?? !json['last'] as bool,
-      hasPrevious: json['hasPrevious'] as bool? ?? !json['first'] as bool,
+      hasNext: json['hasNext'] as bool? ?? !json['last'],
+      hasPrevious: json['hasPrevious'] as bool? ?? !json['first'],
     );
   }
 
@@ -153,9 +149,7 @@ class PageResponse<T> extends Equatable {
       ];
 }
 
-/**
- * 错误响应模型
- */
+/// 错误响应模型
 class ErrorResponse extends Equatable {
   final int code;
   final String message;
@@ -202,9 +196,7 @@ class ErrorResponse extends Equatable {
   }
 }
 
-/**
- * 网络异常模型
- */
+/// 网络异常模型
 class NetworkException implements Exception {
   final String message;
   final int? statusCode;
@@ -222,9 +214,7 @@ class NetworkException implements Exception {
   }
 }
 
-/**
- * 业务异常模型
- */
+/// 业务异常模型
 class BusinessException implements Exception {
   final String message;
   final int code;

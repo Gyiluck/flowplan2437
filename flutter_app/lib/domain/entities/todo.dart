@@ -1,9 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'project.dart' show Priority;
 
-/**
- * 待办任务状态枚举
- */
+/// 待办任务状态枚举
 enum TodoStatus {
   todo('TODO', '待办'),
   inProgress('IN_PROGRESS', '进行中'),
@@ -15,9 +13,7 @@ enum TodoStatus {
   final String description;
 }
 
-/**
- * 任务类型枚举
- */
+/// 任务类型枚举
 enum TodoType {
   communication('COMMUNICATION', '沟通'),
   schedule('SCHEDULE', '排期'),
@@ -33,9 +29,7 @@ enum TodoType {
   final String description;
 }
 
-/**
- * 待办任务实体类
- */
+/// 待办任务实体类
 class Todo extends Equatable {
   final int id;
   final int projectId;

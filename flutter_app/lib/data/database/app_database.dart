@@ -1,8 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
-import 'dart:io';
+import 'database_adapter.dart';
 
 import '../models/user_model.dart';
 import '../models/project_model.dart';
@@ -116,8 +113,6 @@ class AppDatabase extends _$AppDatabase {
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dbFolder.path, 'flowplan.sqlite'));
-    return NativeDatabase.createInBackground(file);
+    return DatabaseAdapterFactory.createConnection();
   });
 }

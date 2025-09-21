@@ -2,21 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'core/app.dart';
+import 'core/app_initializer.dart';
 import 'data/datasources/local/auth_local_data_source.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // 初始化本地存储
   await Hive.initFlutter();
-  
+
   // 初始化认证本地数据源
   final authLocalDataSource = AuthLocalDataSource();
   await authLocalDataSource.initialize();
-  
+
   runApp(
     const ProviderScope(
-      child: FlowPlanApp(),
+      child: AppInitializer(
+        child: FlowPlanApp(),
+      ),
     ),
   );
 }

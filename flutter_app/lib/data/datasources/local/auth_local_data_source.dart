@@ -2,15 +2,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../models/user_model.dart';
 
-/**
- * 认证本地数据源
- */
+/// 认证本地数据源
 class AuthLocalDataSource {
   static const String _tokenKey = 'auth_token';
   static const String _refreshTokenKey = 'refresh_token';
   static const String _userInfoKey = 'user_info';
   static const String _isLoggedInKey = 'is_logged_in';
-  
+
   // 安全存储（用于敏感数据如Token）
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage(
     aOptions: AndroidOptions(
@@ -20,10 +18,10 @@ class AuthLocalDataSource {
       accessibility: KeychainAccessibility.first_unlock_this_device,
     ),
   );
-  
+
   // Hive存储（用于非敏感数据）
   late Box _authBox;
-  
+
   /// 初始化
   Future<void> initialize() async {
     await Hive.initFlutter();
@@ -78,7 +76,8 @@ class AuthLocalDataSource {
   /// 检查是否已登录
   Future<bool> isLoggedIn() async {
     final token = await getToken();
-    final isLoggedIn = _authBox.get(_isLoggedInKey, defaultValue: false) as bool;
+    final isLoggedIn =
+        _authBox.get(_isLoggedInKey, defaultValue: false) as bool;
     return token != null && isLoggedIn;
   }
 

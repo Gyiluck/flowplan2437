@@ -2,12 +2,10 @@ import 'package:dio/dio.dart';
 import '../../models/user_model.dart';
 import '../../models/api_response.dart';
 
-/**
- * 认证API服务
- */
+/// 认证API服务
 class AuthApiService {
   final Dio _dio;
-  
+
   AuthApiService(this._dio);
 
   /// 用户登录

@@ -2,16 +2,15 @@ import 'package:dio/dio.dart';
 import '../../models/project_model.dart';
 import '../../models/api_response.dart';
 
-/**
- * 项目API服务
- */
+/// 项目API服务
 class ProjectApiService {
   final Dio _dio;
-  
+
   ProjectApiService(this._dio);
 
   /// 创建项目
-  Future<ApiResponse<ProjectModel>> createProject(ProjectCreateRequest request) async {
+  Future<ApiResponse<ProjectModel>> createProject(
+      ProjectCreateRequest request) async {
     try {
       final response = await _dio.post('/projects', data: request.toJson());
       return ApiResponse.fromJson(
@@ -24,9 +23,11 @@ class ProjectApiService {
   }
 
   /// 更新项目
-  Future<ApiResponse<ProjectModel>> updateProject(int projectId, ProjectUpdateRequest request) async {
+  Future<ApiResponse<ProjectModel>> updateProject(
+      int projectId, ProjectUpdateRequest request) async {
     try {
-      final response = await _dio.put('/projects/$projectId', data: request.toJson());
+      final response =
+          await _dio.put('/projects/$projectId', data: request.toJson());
       return ApiResponse.fromJson(
         response.data,
         (json) => ProjectModel.fromJson(json as Map<String, dynamic>),
@@ -72,12 +73,14 @@ class ProjectApiService {
         'page': page,
         'size': size,
       };
-      
+
       if (status != null) queryParams['status'] = status.code;
       if (creatorId != null) queryParams['creatorId'] = creatorId;
-      if (keyword != null && keyword.isNotEmpty) queryParams['keyword'] = keyword;
+      if (keyword != null && keyword.isNotEmpty)
+        queryParams['keyword'] = keyword;
 
-      final response = await _dio.get('/projects', queryParameters: queryParams);
+      final response =
+          await _dio.get('/projects', queryParameters: queryParams);
       return ApiResponse.fromJson(
         response.data,
         (json) => PageResponse.fromJson(

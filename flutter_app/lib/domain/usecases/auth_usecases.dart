@@ -2,9 +2,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../../data/models/user_model.dart';
 import '../../data/models/api_response.dart';
 
-/**
- * 认证用例
- */
+/// 认证用例
 class AuthUseCases {
   final AuthRepository _repository;
 
@@ -32,7 +30,7 @@ class AuthUseCases {
       );
 
       final response = await _repository.login(request);
-      
+
       return LoginResult.success(response);
     } on BusinessException catch (e) {
       return LoginResult.failure(e.message);

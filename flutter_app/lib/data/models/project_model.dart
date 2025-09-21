@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/**
- * 项目状态枚举
- */
+/// 项目状态枚举
 enum ProjectStatus {
   planning('PLANNING', '规划中'),
   inProgress('IN_PROGRESS', '进行中'),
@@ -22,9 +20,7 @@ enum ProjectStatus {
   }
 }
 
-/**
- * 优先级枚举
- */
+/// 优先级枚举
 enum Priority {
   high('HIGH', '高'),
   medium('MEDIUM', '中'),
@@ -42,9 +38,7 @@ enum Priority {
   }
 }
 
-/**
- * 项目数据模型
- */
+/// 项目数据模型
 class ProjectModel extends Equatable {
   final int id;
   final String projectName;
@@ -83,15 +77,15 @@ class ProjectModel extends Equatable {
       priority: Priority.fromCode(json['priority'] as String),
       creatorId: json['creatorId'] as int,
       creatorName: json['creatorName'] as String?,
-      deadline: json['deadline'] != null 
-          ? DateTime.parse(json['deadline'] as String) 
+      deadline: json['deadline'] != null
+          ? DateTime.parse(json['deadline'] as String)
           : null,
       createTime: DateTime.parse(json['createTime'] as String),
-      updateTime: json['updateTime'] != null 
-          ? DateTime.parse(json['updateTime'] as String) 
+      updateTime: json['updateTime'] != null
+          ? DateTime.parse(json['updateTime'] as String)
           : null,
-      todoStats: json['todoStats'] != null 
-          ? TodoStats.fromJson(json['todoStats'] as Map<String, dynamic>) 
+      todoStats: json['todoStats'] != null
+          ? TodoStats.fromJson(json['todoStats'] as Map<String, dynamic>)
           : null,
       excelPlanCount: json['excelPlanCount'] as int? ?? 0,
     );
@@ -153,9 +147,9 @@ class ProjectModel extends Equatable {
   /// 是否已过期
   bool get isOverdue {
     if (deadline == null) return false;
-    return deadline!.isBefore(DateTime.now()) && 
-           status != ProjectStatus.completed &&
-           status != ProjectStatus.cancelled;
+    return deadline!.isBefore(DateTime.now()) &&
+        status != ProjectStatus.completed &&
+        status != ProjectStatus.cancelled;
   }
 
   /// 距离截止日期的天数
@@ -183,9 +177,7 @@ class ProjectModel extends Equatable {
       ];
 }
 
-/**
- * 待办任务统计模型
- */
+/// 待办任务统计模型
 class TodoStats extends Equatable {
   final int total;
   final int completed;
@@ -225,9 +217,7 @@ class TodoStats extends Equatable {
   List<Object?> get props => [total, completed, inProgress, todo, blocked];
 }
 
-/**
- * 项目创建请求模型
- */
+/// 项目创建请求模型
 class ProjectCreateRequest extends Equatable {
   final String projectName;
   final String? description;
@@ -254,9 +244,7 @@ class ProjectCreateRequest extends Equatable {
   List<Object?> get props => [projectName, description, priority, deadline];
 }
 
-/**
- * 项目更新请求模型
- */
+/// 项目更新请求模型
 class ProjectUpdateRequest extends Equatable {
   final String? projectName;
   final String? description;
@@ -274,16 +262,17 @@ class ProjectUpdateRequest extends Equatable {
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    
+
     if (projectName != null) json['projectName'] = projectName;
     if (description != null) json['description'] = description;
     if (status != null) json['status'] = status!.code;
     if (priority != null) json['priority'] = priority!.code;
     if (deadline != null) json['deadline'] = deadline!.toIso8601String();
-    
+
     return json;
   }
 
   @override
-  List<Object?> get props => [projectName, description, status, priority, deadline];
+  List<Object?> get props =>
+      [projectName, description, status, priority, deadline];
 }

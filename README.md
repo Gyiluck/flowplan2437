@@ -15,8 +15,9 @@ FlowPlan 是面向需求从收集到交付的全生命周期智能管理平台�
 - **🔗 多维度关联**：建立需求、任务、项目、人员之间的关联关系
 - **🤖 AI智能辅助**：利用AI技术提供智能分析和决策支持
 - **👥 实时协作**：支持团队成员间的实时沟通与状态同步
+- **🖥️ 多平台自适应**：支持移动端、桌面端和Web端的自适应UI
 
-## 🛠️ 技术架构
+### 🛠️ 技术架构
 
 ### 📱 客户端
 - **Flutter 3.22.x** - 跨平台移动应用框架
@@ -173,8 +174,14 @@ cd flutter_app
 # 安装依赖
 flutter pub get
 
+# 启用 Windows、web 桌面支持
+# flutter config --enable-windows-desktop
+# flutter create --platforms=windows
+# flutter create --platforms=web
+
 # 启动应用（选择模拟器或连接设备）
-flutter run
+Windows 桌面平台 - 通过 flutter run -d windows 命令运行
+Web 平台 - 通过 flutter run -d edge 命令运行
 ```
 
 ### 📋 默认账户

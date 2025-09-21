@@ -4,9 +4,7 @@ import '../datasources/local/auth_local_data_source.dart';
 import '../models/user_model.dart';
 import '../models/api_response.dart';
 
-/**
- * 认证仓储实现类
- */
+/// 认证仓储实现类
 class AuthRepositoryImpl implements AuthRepository {
   final AuthApiService _apiService;
   final AuthLocalDataSource _localDataSource;
@@ -17,17 +15,17 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<LoginResponse> login(LoginRequest request) async {
     try {
       final response = await _apiService.login(request);
-      
+
       if (response.success && response.data != null) {
         final loginData = response.data!;
-        
+
         // 保存登录信息到本地
         await _localDataSource.saveLoginData(
           token: loginData.token,
           refreshToken: loginData.refreshToken,
           userInfo: loginData.user,
         );
-        
+
         return loginData;
       } else {
         throw BusinessException(
@@ -48,13 +46,13 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<LoginResponse> refreshToken() async {
     try {
       final response = await _apiService.refreshToken();
-      
+
       if (response.success && response.data != null) {
         final loginData = response.data!;
-        
+
         // 更新本地Token
         await _localDataSource.saveToken(loginData.token);
-        
+
         return loginData;
       } else {
         throw BusinessException(
@@ -99,13 +97,13 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<UserInfo> getCurrentUser() async {
     try {
       final response = await _apiService.getCurrentUser();
-      
+
       if (response.success && response.data != null) {
         final userInfo = response.data!;
-        
+
         // 更新本地用户信息
         await _localDataSource.saveUserInfo(userInfo);
-        
+
         return userInfo;
       } else {
         throw BusinessException(

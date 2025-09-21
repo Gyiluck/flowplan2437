@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/platform/adaptive_card.dart';
+import '../../widgets/offline/offline_mode_widget.dart';
+import '../../../core/platform/platform_detector.dart';
 
-/**
- * 主页页面
- */
+/// 主页页面
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -46,7 +47,8 @@ class HomePage extends ConsumerWidget {
                     radius: 16,
                     backgroundColor: Theme.of(context).primaryColor,
                     child: Text(
-                      currentUser?.username.substring(0, 1).toUpperCase() ?? 'U',
+                      currentUser?.username.substring(0, 1).toUpperCase() ??
+                          'U',
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -61,71 +63,136 @@ class HomePage extends ConsumerWidget {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 欢迎信息
-            _buildWelcomeCard(context, currentUser),
-            const SizedBox(height: 24),
-            
-            // 功能模块
-            _buildQuickActions(context),
-            const SizedBox(height: 24),
-            
-            // 统计概览
-            _buildStatsOverview(context),
-            const SizedBox(height: 24),
-            
-            // 最近项目
-            _buildRecentProjects(context),
-          ],
-        ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          // 根据平台调整布局
+          if (PlatformDetector.isDesktop() || PlatformDetector.isWeb()) {
+            return _buildDesktopLayout(context, currentUser);
+          } else {
+            return _buildMobileLayout(context, currentUser);
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _buildMobileLayout(BuildContext context, dynamic currentUser) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 离线模式状态显示
+          const OfflineModeWidget(),
+          const SizedBox(height: 24),
+
+          // 欢迎信息
+          _buildWelcomeCard(context, currentUser),
+          const SizedBox(height: 24),
+
+          // 功能模块
+          _buildQuickActions(context),
+          const SizedBox(height: 24),
+
+          // 统计概览
+          _buildStatsOverview(context),
+          const SizedBox(height: 24),
+
+          // 最近项目
+          _buildRecentProjects(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopLayout(BuildContext context, dynamic currentUser) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 离线模式状态显示
+          const OfflineModeWidget(),
+          const SizedBox(height: 32),
+
+          // 欢迎信息
+          _buildWelcomeCard(context, currentUser),
+          const SizedBox(height: 32),
+
+          // 功能模块
+          _buildQuickActions(context),
+          const SizedBox(height: 32),
+
+          // 统计概览
+          _buildStatsOverview(context),
+          const SizedBox(height: 32),
+
+          // 最近项目
+          _buildRecentProjects(context),
+        ],
       ),
     );
   }
 
   Widget _buildWelcomeCard(BuildContext context, dynamic currentUser) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Row(
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.dashboard,
-                color: Theme.of(context).primaryColor,
-                size: 30,
-              ),
+    return AdaptiveCard(
+      child: Row(
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: Icon(
+              Icons.dashboard,
+              color: Theme.of(context).primaryColor,
+              size: 30,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '欢迎回来，${currentUser?.username ?? '用户'}！',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '今天是个开始新项目的好日子',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.grey[600],
+                      ),
+                ),
+                // 桌面平台添加更多信息
+                if (PlatformDetector.isDesktop() ||
+                    PlatformDetector.isWeb()) ...[
+                  const SizedBox(height: 8),
                   Text(
-                    '欢迎回来，${currentUser?.username ?? '用户'}！',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '今天是个开始新项目的好日子',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey[600],
-                    ),
+                    '当前时间: ${DateTime.now().toString().split('.')[0]}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.grey[500],
+                        ),
                   ),
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+          // 桌面平台添加刷新按钮
+          if (PlatformDetector.isDesktop() || PlatformDetector.isWeb())
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () {
+                // 刷新数据的逻辑
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('数据已刷新')),
+                );
+              },
+            ),
+        ],
       ),
     );
   }
@@ -165,62 +232,69 @@ class HomePage extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '快速操作',
-          style: Theme.of(context).textTheme.titleLarge,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '快速操作',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            // 桌面平台添加更多按钮
+            if (PlatformDetector.isDesktop() || PlatformDetector.isWeb())
+              TextButton(
+                onPressed: () {
+                  // 查看所有的逻辑
+                },
+                child: const Text('查看全部'),
+              ),
+          ],
         ),
         const SizedBox(height: 16),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 1.2,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: PlatformDetector.isDesktop() ? 4 : 2,
+            childAspectRatio: PlatformDetector.isDesktop() ? 1.5 : 1.2,
+            crossAxisSpacing: PlatformDetector.isDesktop() ? 24 : 16,
+            mainAxisSpacing: PlatformDetector.isDesktop() ? 24 : 16,
           ),
           itemCount: actions.length,
           itemBuilder: (context, index) {
             final action = actions[index];
-            return Card(
-              child: InkWell(
-                onTap: () => context.go(action['route'] as String),
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: (action['color'] as Color).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          action['icon'] as IconData,
-                          color: action['color'] as Color,
-                          size: 24,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        action['title'] as String,
-                        style: Theme.of(context).textTheme.titleMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        action['subtitle'] as String,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            return AdaptiveCard(
+              onTap: () => context.go(action['route'] as String),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: (action['color'] as Color).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      action['icon'] as IconData,
+                      color: action['color'] as Color,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    action['title'] as String,
+                    style: Theme.of(context).textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    action['subtitle'] as String,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.grey[600],
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+                    textAlign: TextAlign.center,
                   ),
-                ),
+                ],
               ),
             );
           },
@@ -296,32 +370,29 @@ class HomePage extends ConsumerWidget {
     IconData icon,
     Color color,
   ) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(icon, color: color, size: 24),
-                Text(
-                  value,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-        ),
+    return AdaptiveCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(icon, color: color, size: 24),
+              Text(
+                value,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ],
       ),
     );
   }
@@ -350,7 +421,8 @@ class HomePage extends ConsumerWidget {
           itemCount: 3,
           separatorBuilder: (context, index) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
-            return Card(
+            return AdaptiveCard(
+              onTap: () => context.go('/projects/${index + 1}'),
               child: ListTile(
                 leading: Container(
                   width: 40,
@@ -367,7 +439,8 @@ class HomePage extends ConsumerWidget {
                 title: Text('项目名称 ${index + 1}'),
                 subtitle: const Text('最后更新：2小时前'),
                 trailing: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.green.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(12),
@@ -380,7 +453,6 @@ class HomePage extends ConsumerWidget {
                     ),
                   ),
                 ),
-                onTap: () => context.go('/projects/${index + 1}'),
               ),
             );
           },
