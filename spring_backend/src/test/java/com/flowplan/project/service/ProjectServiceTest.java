@@ -1,14 +1,14 @@
 package com.flowplan.project.service;
 
-import com.flowplan.project.dto.CreateProjectRequest;
-import com.flowplan.project.dto.ProjectDTO;
-import com.flowplan.project.dto.UpdateProjectRequest;
-import com.flowplan.project.entity.Project;
-import com.flowplan.project.entity.ProjectStatus;
-import com.flowplan.project.entity.Priority;
+import com.flowplan.project.dto.ProjectCreateRequest;
+import com.flowplan.project.dto.ProjectResponse;
+import com.flowplan.project.dto.ProjectUpdateRequest;
+import com.flowplan.entity.Project;
+import com.flowplan.entity.enums.ProjectStatus;
+import com.flowplan.entity.enums.Priority;
 import com.flowplan.project.repository.ProjectRepository;
-import com.flowplan.auth.entity.User;
-import com.flowplan.auth.repository.UserRepository;
+import com.flowplan.entity.SysUser;
+import com.flowplan.auth.repository.SysUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,19 +39,19 @@ class ProjectServiceTest {
     private ProjectRepository projectRepository;
 
     @Mock
-    private UserRepository userRepository;
+    private SysUserRepository userRepository;
 
     @InjectMocks
     private ProjectService projectService;
 
-    private User testUser;
+    private SysUser testUser;
     private Project testProject;
-    private CreateProjectRequest createRequest;
-    private UpdateProjectRequest updateRequest;
+    private ProjectCreateRequest createRequest;
+    private ProjectUpdateRequest updateRequest;
 
     @BeforeEach
     void setUp() {
-        testUser = new User();
+        testUser = new SysUser();
         testUser.setId(1L);
         testUser.setUsername("testuser");
         testUser.setEmail("test@example.com");
@@ -62,16 +62,16 @@ class ProjectServiceTest {
         testProject.setDescription("Test Description");
         testProject.setStatus(ProjectStatus.PLANNING);
         testProject.setPriority(Priority.HIGH);
-        testProject.setCreatedBy(testUser);
+        testProject.setCreator(testUser);
         testProject.setCreateTime(LocalDateTime.now());
         testProject.setUpdateTime(LocalDateTime.now());
 
-        createRequest = new CreateProjectRequest();
+        createRequest = new ProjectCreateRequest();
         createRequest.setProjectName("New Project");
         createRequest.setDescription("New Description");
         createRequest.setPriority(Priority.MEDIUM);
 
-        updateRequest = new UpdateProjectRequest();
+        updateRequest = new ProjectUpdateRequest();
         updateRequest.setProjectName("Updated Project");
         updateRequest.setDescription("Updated Description");
         updateRequest.setStatus(ProjectStatus.IN_PROGRESS);
@@ -80,8 +80,10 @@ class ProjectServiceTest {
     @Test
     void createProject_Success() {
         // Given
-        when(userRepository.findByUsername("testuser"))
+        when(userRepository.findById(1L))
                 .thenReturn(Optional.of(testUser));
+        when(projectRepository.findByProjectName("New Project"))
+                .thenReturn(Optional.empty());
         when(projectRepository.save(any(Project.class)))
                 .thenAnswer(invocation -> {
                     Project project = invocation.getArgument(0);
@@ -90,7 +92,7 @@ class ProjectServiceTest {
                 });
 
         // When
-        ProjectDTO result = projectService.createProject(createRequest, "testuser");
+        ProjectResponse result = projectService.createProject(createRequest, 1L);
 
         // Then
         assertNotNull(result);
@@ -100,22 +102,23 @@ class ProjectServiceTest {
         assertEquals(ProjectStatus.PLANNING, result.getStatus());
         assertEquals("testuser", result.getCreatorName());
 
-        verify(userRepository).findByUsername("testuser");
+        verify(userRepository).findById(1L);
+        verify(projectRepository).findByProjectName("New Project");
         verify(projectRepository).save(any(Project.class));
     }
 
     @Test
     void createProject_UserNotFound() {
         // Given
-        when(userRepository.findByUsername("testuser"))
+        when(userRepository.findById(1L))
                 .thenReturn(Optional.empty());
 
         // When & Then
         assertThrows(RuntimeException.class, () -> {
-            projectService.createProject(createRequest, "testuser");
+            projectService.createProject(createRequest, 1L);
         });
 
-        verify(userRepository).findByUsername("testuser");
+        verify(userRepository).findById(1L);
         verify(projectRepository, never()).save(any(Project.class));
     }
 
@@ -126,7 +129,7 @@ class ProjectServiceTest {
                 .thenReturn(Optional.of(testProject));
 
         // When
-        ProjectDTO result = projectService.getProject(1L);
+        ProjectResponse result = projectService.getProject(1L);
 
         // Then
         assertNotNull(result);
@@ -162,7 +165,7 @@ class ProjectServiceTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
-        ProjectDTO result = projectService.updateProject(1L, updateRequest);
+        ProjectResponse result = projectService.updateProject(1L, updateRequest, 1L);
 
         // Then
         assertNotNull(result);
@@ -182,7 +185,7 @@ class ProjectServiceTest {
 
         // When & Then
         assertThrows(RuntimeException.class, () -> {
-            projectService.updateProject(1L, updateRequest);
+            projectService.updateProject(1L, updateRequest, 1L);
         });
 
         verify(projectRepository).findById(1L);
@@ -196,7 +199,7 @@ class ProjectServiceTest {
                 .thenReturn(Optional.of(testProject));
 
         // When
-        projectService.deleteProject(1L);
+        projectService.deleteProject(1L, 1L);
 
         // Then
         verify(projectRepository).findById(1L);
@@ -211,7 +214,7 @@ class ProjectServiceTest {
 
         // When & Then
         assertThrows(RuntimeException.class, () -> {
-            projectService.deleteProject(1L);
+            projectService.deleteProject(1L, 1L);
         });
 
         verify(projectRepository).findById(1L);
@@ -225,47 +228,44 @@ class ProjectServiceTest {
         List<Project> projects = Arrays.asList(testProject);
         Page<Project> projectPage = new PageImpl<>(projects, pageable, 1);
 
-        when(projectRepository.findAll(pageable))
+        when(projectRepository.findProjectsWithConditions(null, null, null, pageable))
                 .thenReturn(projectPage);
 
         // When
-        Page<ProjectDTO> result = projectService.getProjectList(pageable);
+        Page<ProjectResponse> result = projectService.getProjects(null, null, null, 0, 10);
 
         // Then
         assertNotNull(result);
         assertEquals(1, result.getTotalElements());
         assertEquals(1, result.getContent().size());
         
-        ProjectDTO projectDTO = result.getContent().get(0);
-        assertEquals(testProject.getId(), projectDTO.getId());
-        assertEquals(testProject.getProjectName(), projectDTO.getProjectName());
+        ProjectResponse projectResponse = result.getContent().get(0);
+        assertEquals(testProject.getId(), projectResponse.getId());
+        assertEquals(testProject.getProjectName(), projectResponse.getProjectName());
 
-        verify(projectRepository).findAll(pageable);
+        verify(projectRepository).findProjectsWithConditions(null, null, null, pageable);
     }
 
     @Test
     void getProjectsByUser_Success() {
         // Given
-        Pageable pageable = PageRequest.of(0, 10);
         List<Project> projects = Arrays.asList(testProject);
-        Page<Project> projectPage = new PageImpl<>(projects, pageable, 1);
 
-        when(projectRepository.findByCreatedBy_Username("testuser", pageable))
-                .thenReturn(projectPage);
+        when(projectRepository.findByCreatorIdOrderByCreateTimeDesc(1L))
+                .thenReturn(projects);
 
         // When
-        Page<ProjectDTO> result = projectService.getProjectsByUser("testuser", pageable);
+        List<ProjectResponse> result = projectService.getUserProjects(1L);
 
         // Then
         assertNotNull(result);
-        assertEquals(1, result.getTotalElements());
-        assertEquals(1, result.getContent().size());
+        assertEquals(1, result.size());
         
-        ProjectDTO projectDTO = result.getContent().get(0);
-        assertEquals(testProject.getId(), projectDTO.getId());
-        assertEquals(testProject.getProjectName(), projectDTO.getProjectName());
+        ProjectResponse projectResponse = result.get(0);
+        assertEquals(testProject.getId(), projectResponse.getId());
+        assertEquals(testProject.getProjectName(), projectResponse.getProjectName());
 
-        verify(projectRepository).findByCreatedBy_Username("testuser", pageable);
+        verify(projectRepository).findByCreatorIdOrderByCreateTimeDesc(1L);
     }
 
     @Test
@@ -275,20 +275,20 @@ class ProjectServiceTest {
         List<Project> projects = Arrays.asList(testProject);
         Page<Project> projectPage = new PageImpl<>(projects, pageable, 1);
 
-        when(projectRepository.findByStatus(ProjectStatus.PLANNING, pageable))
+        when(projectRepository.findProjectsWithConditions(ProjectStatus.PLANNING, null, null, pageable))
                 .thenReturn(projectPage);
 
         // When
-        Page<ProjectDTO> result = projectService.getProjectsByStatus(ProjectStatus.PLANNING, pageable);
+        Page<ProjectResponse> result = projectService.getProjects(ProjectStatus.PLANNING, null, null, 0, 10);
 
         // Then
         assertNotNull(result);
         assertEquals(1, result.getTotalElements());
         assertEquals(1, result.getContent().size());
         
-        ProjectDTO projectDTO = result.getContent().get(0);
-        assertEquals(testProject.getStatus(), projectDTO.getStatus());
+        ProjectResponse projectResponse = result.getContent().get(0);
+        assertEquals(testProject.getStatus(), projectResponse.getStatus());
 
-        verify(projectRepository).findByStatus(ProjectStatus.PLANNING, pageable);
+        verify(projectRepository).findProjectsWithConditions(ProjectStatus.PLANNING, null, null, pageable);
     }
 }

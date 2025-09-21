@@ -223,7 +223,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   void _handleRegister() {
     if (_formKey.currentState!.validate()) {
-      // TODO: 实现注册逻辑
+      // 注册逻辑暂未实现，请使用测试账号登录
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('注册功能暂未实现，请使用测试账号登录'),

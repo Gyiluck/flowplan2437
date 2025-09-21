@@ -1,7 +1,6 @@
 package com.flowplan.project.dto;
 
 import com.flowplan.entity.enums.Priority;
-import com.flowplan.entity.enums.ProjectStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;

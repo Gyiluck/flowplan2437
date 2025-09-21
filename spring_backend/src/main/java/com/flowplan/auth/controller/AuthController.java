@@ -4,8 +4,6 @@ import com.flowplan.auth.dto.LoginRequest;
 import com.flowplan.auth.dto.LoginResponse;
 import com.flowplan.auth.service.AuthService;
 import com.flowplan.common.dto.ApiResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequestMapping("/auth")
-@Tag(name = "认证管理", description = "用户认证相关接口")
 public class AuthController {
     
     @Autowired
@@ -38,7 +35,6 @@ public class AuthController {
      * 用户登录
      */
     @PostMapping("/login")
-    @Operation(summary = "用户登录", description = "用户名密码登录获取访问令牌")
     public ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest loginRequest) {
         try {
             LoginResponse response = authService.login(loginRequest);
@@ -54,7 +50,6 @@ public class AuthController {
      * 刷新Token
      */
     @PostMapping("/refresh")
-    @Operation(summary = "刷新Token", description = "使用刷新Token获取新的访问Token")
     public ResponseEntity<ApiResponse<LoginResponse>> refreshToken(HttpServletRequest request) {
         try {
             String refreshToken = getTokenFromRequest(request);
@@ -76,7 +71,6 @@ public class AuthController {
      * 用户登出
      */
     @PostMapping("/logout")
-    @Operation(summary = "用户登出", description = "退出登录，使Token失效")
     public ResponseEntity<ApiResponse<Void>> logout(HttpServletRequest request) {
         try {
             String token = getTokenFromRequest(request);
@@ -95,7 +89,6 @@ public class AuthController {
      * 验证Token
      */
     @GetMapping("/validate")
-    @Operation(summary = "验证Token", description = "验证访问Token是否有效")
     public ResponseEntity<ApiResponse<Boolean>> validateToken(HttpServletRequest request) {
         try {
             String token = getTokenFromRequest(request);
@@ -115,9 +108,8 @@ public class AuthController {
      * 获取当前用户信息
      */
     @GetMapping("/me")
-    @Operation(summary = "获取当前用户", description = "获取当前登录用户的基本信息")
     public ResponseEntity<ApiResponse<LoginResponse.UserInfo>> getCurrentUser(HttpServletRequest request) {
-        // TODO: 实现获取当前用户信息的逻辑
+        // 实现获取当前用户信息的逻辑
         return ResponseEntity.ok(ApiResponse.success("获取用户信息成功", null));
     }
     

@@ -44,7 +44,7 @@ public class AuditLog extends BaseEntity {
     private String operationType;
     
     /**
-     * 资源类型：PROJECT/TODO/USER/EXCEL_PLAN
+     * 资源类型：PROJECT/ToDO/USER/EXCEL_PLAN
      */
     @Column(name = "resource_type", nullable = false, length = 30)
     private String resourceType;

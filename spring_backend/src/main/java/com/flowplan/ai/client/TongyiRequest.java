@@ -44,5 +44,6 @@ public class TongyiRequest {
     /**
      * 是否流式输出
      */
+    @Builder.Default
     private Boolean stream = false;
 }

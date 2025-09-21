@@ -8,9 +8,6 @@ import com.flowplan.todo.dto.TodoCreateRequest;
 import com.flowplan.todo.dto.TodoResponse;
 import com.flowplan.todo.dto.TodoUpdateRequest;
 import com.flowplan.todo.service.TodoService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,7 +27,6 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/todos")
-@Tag(name = "待办管理", description = "待办任务相关接口")
 public class TodoController {
     
     @Autowired
@@ -50,7 +45,6 @@ public class TodoController {
      * 创建待办
      */
     @PostMapping
-    @Operation(summary = "创建待办", description = "创建新的待办任务")
     public ResponseEntity<ApiResponse<TodoResponse>> createTodo(
             @Valid @RequestBody TodoCreateRequest request,
             HttpServletRequest httpRequest) {
@@ -69,7 +63,6 @@ public class TodoController {
      * 更新待办
      */
     @PutMapping("/{todoId}")
-    @Operation(summary = "更新待办", description = "更新指定待办任务的信息")
     public ResponseEntity<ApiResponse<TodoResponse>> updateTodo(
             @PathVariable Long todoId,
             @Valid @RequestBody TodoUpdateRequest request,
@@ -89,7 +82,6 @@ public class TodoController {
      * 删除待办
      */
     @DeleteMapping("/{todoId}")
-    @Operation(summary = "删除待办", description = "删除指定的待办任务")
     public ResponseEntity<ApiResponse<Void>> deleteTodo(
             @PathVariable Long todoId,
             HttpServletRequest httpRequest) {
@@ -108,7 +100,6 @@ public class TodoController {
      * 获取待办详情
      */
     @GetMapping("/{todoId}")
-    @Operation(summary = "获取待办详情", description = "根据ID获取待办任务的详细信息")
     public ResponseEntity<ApiResponse<TodoResponse>> getTodo(@PathVariable Long todoId) {
         try {
             TodoResponse response = todoService.getTodo(todoId);
@@ -124,15 +115,14 @@ public class TodoController {
      * 分页查询待办列表
      */
     @GetMapping
-    @Operation(summary = "分页查询待办", description = "根据条件分页查询待办任务列表")
     public ResponseEntity<ApiResponse<Page<TodoResponse>>> getTodos(
-            @Parameter(description = "项目ID") @RequestParam(required = false) Long projectId,
-            @Parameter(description = "待办状态") @RequestParam(required = false) TodoStatus status,
-            @Parameter(description = "负责人ID") @RequestParam(required = false) Long assigneeId,
-            @Parameter(description = "待办类型") @RequestParam(required = false) TodoType todoType,
-            @Parameter(description = "关键词搜索") @RequestParam(required = false) String keyword,
-            @Parameter(description = "页码，从0开始") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(required = false) Long projectId,
+            @RequestParam(required = false) TodoStatus status,
+            @RequestParam(required = false) Long assigneeId,
+            @RequestParam(required = false) TodoType todoType,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
         try {
             Page<TodoResponse> response = todoService.getTodos(projectId, status, assigneeId, todoType, keyword, page, size);
             return ResponseEntity.ok(ApiResponse.success("查询待办列表成功", response));
@@ -147,7 +137,6 @@ public class TodoController {
      * 获取当前用户相关的待办列表
      */
     @GetMapping("/my")
-    @Operation(summary = "获取我的待办", description = "获取当前用户分配或创建的所有待办任务")
     public ResponseEntity<ApiResponse<List<TodoResponse>>> getMyTodos(HttpServletRequest httpRequest) {
         try {
             Long userId = getUserIdFromToken(httpRequest);
@@ -164,7 +153,6 @@ public class TodoController {
      * 获取项目下的待办列表
      */
     @GetMapping("/project/{projectId}")
-    @Operation(summary = "获取项目待办", description = "获取指定项目下的所有待办任务")
     public ResponseEntity<ApiResponse<List<TodoResponse>>> getProjectTodos(@PathVariable Long projectId) {
         try {
             List<TodoResponse> response = todoService.getProjectTodos(projectId);
@@ -180,7 +168,6 @@ public class TodoController {
      * 获取即将到期的待办
      */
     @GetMapping("/near-deadline")
-    @Operation(summary = "即将到期待办", description = "获取24小时内即将到期的待办任务列表")
     public ResponseEntity<ApiResponse<List<TodoResponse>>> getTodosNearDeadline() {
         try {
             List<TodoResponse> response = todoService.getTodosNearDeadline();
@@ -196,7 +183,6 @@ public class TodoController {
      * 获取已过期的待办
      */
     @GetMapping("/overdue")
-    @Operation(summary = "已过期待办", description = "获取已经过期的待办任务列表")
     public ResponseEntity<ApiResponse<List<TodoResponse>>> getOverdueTodos() {
         try {
             List<TodoResponse> response = todoService.getOverdueTodos();
@@ -212,10 +198,9 @@ public class TodoController {
      * 更新待办状态
      */
     @PatchMapping("/{todoId}/status")
-    @Operation(summary = "更新待办状态", description = "更新指定待办任务的状态")
     public ResponseEntity<ApiResponse<TodoResponse>> updateTodoStatus(
             @PathVariable Long todoId,
-            @Parameter(description = "新状态") @RequestParam TodoStatus status,
+            @RequestParam TodoStatus status,
             HttpServletRequest httpRequest) {
         try {
             Long userId = getUserIdFromToken(httpRequest);

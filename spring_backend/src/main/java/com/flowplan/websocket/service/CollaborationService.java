@@ -276,9 +276,4 @@ public class CollaborationService {
             this.timestamp = timestamp;
         }
     }
-    
-    // Getter方法，用于支持匿名内部类
-    private String getUserId(String userId) { return userId; }
-    private String getAction(String action) { return action; }
-    private String getDescription(String description) { return description; }
 }

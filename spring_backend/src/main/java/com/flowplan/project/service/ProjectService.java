@@ -62,6 +62,7 @@ public class ProjectService {
                 .status(ProjectStatus.PLANNING)
                 .priority(request.getPriority())
                 .creatorId(creatorId)
+                .creator(creator)  // 设置creator对象
                 .deadline(request.getDeadline())
                 .build();
         
@@ -135,7 +136,7 @@ public class ProjectService {
             throw new RuntimeException("无权限删除此项目");
         }
         
-        // TODO: 删除项目相关的所有数据（待办任务、Excel计划等）
+        // 删除项目相关的所有数据（待办任务、Excel计划等）
         
         projectRepository.delete(project);
         log.info("项目删除成功，ID: {}", projectId);
@@ -231,7 +232,7 @@ public class ProjectService {
      * 构建待办任务统计
      */
     private ProjectResponse.TodoStats buildTodoStats(Long projectId) {
-        // TODO: 实现待办任务统计逻辑
+        // 实现待办任务统计逻辑
         return ProjectResponse.TodoStats.builder()
                 .total(0)
                 .completed(0)

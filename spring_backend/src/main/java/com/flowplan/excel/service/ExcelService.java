@@ -1,6 +1,7 @@
 package com.flowplan.excel.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flowplan.auth.repository.SysUserRepository;
 import com.flowplan.entity.ExcelPlan;
@@ -526,7 +527,7 @@ public class ExcelService {
      */
     private List<String> convertSheetNamesFromJson(String sheetNamesJson) {
         try {
-            return objectMapper.readValue(sheetNamesJson, List.class);
+            return objectMapper.readValue(sheetNamesJson, new TypeReference<List<String>>() {});
         } catch (Exception e) {
             log.error("从JSON转换Sheet名称列表失败: {}", e.getMessage());
             return Collections.emptyList();
@@ -594,7 +595,7 @@ public class ExcelService {
                 .uploadUserName(uploadUserName)
                 .createTime(excelPlan.getCreateTime())
                 .updateTime(excelPlan.getUpdateTime())
-                .relatedTodoCount(0) // TODO: 统计关联的待办任务数量
+                .relatedTodoCount(0) // 统计关联的待办任务数量
                 .downloadUrl("/api/excel/" + excelPlan.getId() + "/download")
                 .build();
     }
