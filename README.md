@@ -34,7 +34,7 @@ FlowPlan 是面向需求从收集到交付的全生命周期智能管理平台�
 
 ### 🔄 系统架构图
 
-```
+```mermaid
 graph TB
     A[📱 Flutter客户端] --> B[🌐 API Gateway]
     B --> C[🔧 Spring Boot后端]
